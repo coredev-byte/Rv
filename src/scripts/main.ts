@@ -109,6 +109,7 @@ function setMenu(open: boolean) {
   if (label) label.textContent = open ? 'Fechar' : 'Menu';
   $$<HTMLElement>('[data-menu-link]', menu).forEach((a) => (a.tabIndex = open ? 0 : -1));
   document.body.style.overflow = open ? 'hidden' : '';
+  root.classList.toggle('menu-open', open);
   if (open) {
     lenis?.stop();
     document.querySelector<HTMLElement>('[data-header]')?.classList.remove('is-hidden');

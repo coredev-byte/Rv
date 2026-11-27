@@ -1,0 +1,111 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+---
+<a
+  class="wa-fab"
+  href={site.whatsapp}
+  target="_blank"
+  rel="noopener"
+  aria-label="Solicitar orçamento pelo WhatsApp"
+  data-wa-fab
+>
+  <span class="wa-fab__label" aria-hidden="true">Orçamento pelo WhatsApp</span>
+  <span class="wa-fab__icon">
+    <Icon name="whatsapp" />
+  </span>
+</a>
+
+<style>
+  .wa-fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--white);
+  }
+  .wa-fab__icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: #25d366;
+    box-shadow:
+      0 10px 30px -8px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    transition:
+      transform 0.6s var(--ease-out),
+      background-color 0.4s var(--ease-out);
+  }
+  .wa-fab__icon :global(svg) {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+  .wa-fab:hover .wa-fab__icon,
+  .wa-fab:focus-visible .wa-fab__icon {
+    background: #1ebe5b;
+    transform: scale(1.06);
+  }
+  .wa-fab:active .wa-fab__icon {
+    transform: scale(0.96);
+  }
+
+  .wa-fab__label {
+    display: none;
+    padding: 0.625rem 0.875rem;
+    background: var(--ink);
+    color: var(--ice);
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line-dark);
+    border-radius: var(--radius);
+    opacity: 0;
+    transform: translateX(0.5rem);
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (min-width: 1024px) {
+    .wa-fab {
+      right: 2rem;
+      bottom: 2rem;
+    }
+    .wa-fab__label {
+      display: block;
+    }
+    .wa-fab:hover .wa-fab__label,
+    .wa-fab:focus-visible .wa-fab__label {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Entrada discreta após a intro do hero */
+  @media (prefers-reduced-motion: no-preference) {
+    .wa-fab {
+      animation: fab-in 0.9s var(--ease-out) 1.4s both;
+    }
+  }
+  @keyframes fab-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Some quando o menu mobile está aberto */
+  :global(.menu-open) .wa-fab {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
