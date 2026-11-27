@@ -1,0 +1,277 @@
+---
+import { nav, site } from '../data/site';
+import Button from './Button.astro';
+---
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="RV Climatização, voltar ao início">
+      <img src="/logo-mark.webp" width="40" height="40" alt="" class="brand__mark" />
+      <span class="brand__name">RV <span>Climatização</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a class="link-u" href={item.href} data-nav-link>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <Button
+        href={site.whatsapp}
+        label="Solicitar orçamento"
+        size="sm"
+        icon="none"
+        external
+        class="site-header__cta"
+      />
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="menu-toggle__text" data-menu-label>Menu</span>
+        <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" data-menu aria-hidden="true">
+  <div class="container mobile-menu__inner">
+    <nav aria-label="Navegação">
+      <ol class="mobile-menu__list">
+        {nav.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <a href={item.href} data-menu-link tabindex="-1">
+              <span class="label">{String(i + 1).padStart(2, '0')}</span>
+              <span class="mobile-menu__link">{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="mobile-menu__foot" style="--i:6">
+      <a class="btn btn--lg" href={site.whatsapp} target="_blank" rel="noopener" tabindex="-1" data-menu-link>
+        <span class="btn__label"><span>Solicitar orçamento</span><span aria-hidden="true">Solicitar orçamento</span></span>
+      </a>
+      <p class="label muted">Atendimento {site.hours.label}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    color: var(--ice);
+    transition:
+      transform 0.7s var(--ease-out),
+      background-color 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .site-header.is-scrolled {
+    background-color: rgba(10, 14, 19, 0.94);
+    box-shadow: inset 0 -1px 0 var(--line-dark);
+  }
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .brand__mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .brand:hover .brand__mark {
+    transform: rotate(-12deg);
+  }
+  .brand__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .brand__name span {
+    font-weight: 400;
+    color: var(--steel);
+  }
+
+  .nav {
+    display: none;
+  }
+  .nav {
+    margin-left: clamp(1.5rem, -6rem + 11vw, 8rem);
+  }
+  .nav ul {
+    display: flex;
+    gap: clamp(1.25rem, 0.2rem + 1.6vw, 2.25rem);
+  }
+  .nav a {
+    font-size: 0.875rem;
+    color: rgba(238, 241, 244, 0.78);
+    transition: color 0.4s var(--ease-out);
+  }
+  .nav a:hover,
+  .nav a[aria-current='true'] {
+    color: var(--white);
+  }
+
+  .site-header__actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .site-header__actions :global(.site-header__cta) {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2.5rem;
+    padding-inline: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .menu-toggle__bars {
+    position: relative;
+    width: 1.375rem;
+    height: 0.625rem;
+  }
+  .menu-toggle__bars span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.6s var(--ease-out), top 0.6s var(--ease-out);
+  }
+  .menu-toggle__bars span:first-child {
+    top: 0;
+  }
+  .menu-toggle__bars span:last-child {
+    top: calc(100% - 1.5px);
+  }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars span {
+    top: calc(50% - 0.75px);
+  }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars span:first-child {
+    transform: rotate(45deg);
+  }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars span:last-child {
+    transform: rotate(-45deg);
+  }
+
+  @media (min-width: 1024px) {
+    .nav {
+      display: block;
+    }
+    .site-header__actions :global(.site-header__cta) {
+      display: inline-flex;
+    }
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  /* Menu mobile */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: var(--ink);
+    color: var(--ice);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition:
+      clip-path 0.8s var(--ease-in-out),
+      visibility 0s linear 0.8s;
+  }
+  .mobile-menu.is-open {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition:
+      clip-path 0.8s var(--ease-in-out),
+      visibility 0s;
+  }
+  .mobile-menu__inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: calc(var(--header-h) + 2.5rem);
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  }
+  .mobile-menu__list li {
+    border-top: 1px solid var(--line-dark);
+  }
+  .mobile-menu__list li:last-child {
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .mobile-menu__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding-block: 0.875rem;
+  }
+  .mobile-menu__list .label {
+    color: var(--blue-light);
+    min-width: 1.5rem;
+  }
+  .mobile-menu__link {
+    font-size: clamp(2rem, 9vw, 3.25rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .mobile-menu__list li,
+  .mobile-menu__foot {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.4s var(--ease-out);
+  }
+  .mobile-menu.is-open .mobile-menu__list li,
+  .mobile-menu.is-open .mobile-menu__foot {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.9s var(--ease-out) calc(0.25s + var(--i) * 0.06s),
+      transform 0.9s var(--ease-out) calc(0.25s + var(--i) * 0.06s);
+  }
+  .mobile-menu__foot {
+    display: grid;
+    gap: 1rem;
+  }
+  .mobile-menu__foot .btn {
+    justify-content: center;
+  }
+  @media (min-width: 1024px) {
+    .mobile-menu {
+      display: none;
+    }
+  }
+</style>

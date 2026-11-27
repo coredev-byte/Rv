@@ -1,0 +1,64 @@
+---
+import { unsplash } from '../data/images';
+
+interface Props {
+  id: string;
+  alt: string;
+  /** Proporção do quadro, ex.: "4/5". Sem valor, o quadro segue o contêiner. */
+  ratio?: string;
+  sizes?: string;
+  widths?: number[];
+  priority?: boolean;
+  /** Direção da máscara de revelação. `false` desativa. */
+  mask?: 'up' | 'left' | 'right' | false;
+  parallax?: boolean;
+  hover?: boolean;
+  position?: string;
+  class?: string;
+  tag?: 'figure' | 'div';
+}
+
+const {
+  id,
+  alt,
+  ratio,
+  sizes = '100vw',
+  widths = [480, 768, 1080, 1440, 1920],
+  priority = false,
+  mask = 'up',
+  parallax = false,
+  hover = false,
+  position = 'center',
+  class: cls = '',
+  tag: Tag = 'div',
+} = Astro.props;
+
+const [rw, rh] = ratio ? ratio.split('/').map(Number) : [0, 0];
+// No parallax a imagem é mais alta que o quadro, então o recorte é feito só pela largura.
+const heightFor = (w: number) => (rw && !parallax ? Math.round((w * rh) / rw) : undefined);
+const srcset = widths.map((w) => `${unsplash(id, w, heightFor(w))} ${w}w`).join(', ');
+const fallbackW = widths[Math.min(2, widths.length - 1)];
+const src = unsplash(id, fallbackW, heightFor(fallbackW));
+const style = [ratio && `aspect-ratio: ${ratio}`].filter(Boolean).join(';');
+const maskAttr = mask === false ? undefined : mask === 'up' ? '' : mask;
+---
+<Tag
+  class:list={['media', hover && 'media--hover', cls]}
+  style={style || undefined}
+  data-mask={maskAttr}
+  data-parallax={parallax ? '' : undefined}
+>
+  <img
+    src={src}
+    srcset={srcset}
+    sizes={sizes}
+    alt={alt}
+    width={fallbackW}
+    height={heightFor(fallbackW) ?? Math.round(fallbackW * 0.75)}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    style={`object-position: ${position}`}
+  />
+  <slot />
+</Tag>

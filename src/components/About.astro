@@ -1,0 +1,164 @@
+---
+import { images } from '../data/images';
+import Media from './Media.astro';
+
+const statement =
+  'A RV Climatização é especializada em instalação, limpeza, higienização e manutenção de sistemas de ar-condicionado residencial e comercial.';
+const words = statement.split(' ');
+
+const facts = [
+  { term: 'Atuação', value: 'Residencial e comercial' },
+  { term: 'Serviços', value: 'Instalação, limpeza, higienização, manutenção e reparo' },
+  { term: 'Garantia', value: 'Em todos os serviços executados' },
+  { term: 'Documentação', value: 'Emissão de nota fiscal' },
+];
+---
+<section class="section theme-light about" id="sobre" aria-labelledby="sobre-title">
+  <div class="container">
+    <header class="section-head">
+      <span class="label index">01</span>
+      <h2 class="label" id="sobre-title">Sobre a RV</h2>
+      <span class="label muted">Climatização com método</span>
+    </header>
+
+    <p class="about__statement" data-words>
+      {words.map((w) => <span class="word">{w} </span>)}
+    </p>
+
+    <div class="grid about__grid">
+      <div class="about__main">
+        <Media
+          id={images.aboutMain.id}
+          alt={images.aboutMain.alt}
+          ratio="3/2"
+          parallax
+          sizes="(min-width: 768px) 58vw, 100vw"
+        />
+        <p class="label muted about__caption" data-reveal>Fig. 01 / Climatização eficiente</p>
+      </div>
+
+      <div class="about__side">
+        <Media
+          id={images.aboutDetail.id}
+          alt={images.aboutDetail.alt}
+          ratio="4/5"
+          mask="left"
+          sizes="(min-width: 768px) 24vw, 60vw"
+          widths={[400, 640, 900]}
+          class="about__detail"
+        />
+      </div>
+
+      <div class="about__body">
+        <p class="lead" data-reveal>
+          Trabalhamos com equipamentos profissionais para proporcionar eficiência, conforto
+          térmico e qualidade em cada serviço.
+        </p>
+        <p class="muted" data-reveal>
+          Do primeiro contato à entrega, o atendimento é direto e organizado: avaliamos o ambiente,
+          executamos o serviço com cuidado técnico e explicamos o que foi feito, com garantia e nota
+          fiscal.
+        </p>
+
+        <dl class="about__facts">
+          {facts.map((f) => (
+            <div data-reveal>
+              <dt class="label muted">{f.term}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__statement {
+    max-width: 22ch;
+    font-size: clamp(2rem, 1rem + 4.2vw, 5rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .about__statement .word {
+    transition: color 0.3s linear;
+  }
+
+  .about__grid {
+    margin-top: clamp(4rem, 2rem + 8vw, 9rem);
+    row-gap: 3rem;
+  }
+  .about__main {
+    grid-column: 1 / -1;
+  }
+  .about__caption {
+    margin-top: 1rem;
+  }
+  .about__side {
+    grid-column: 2 / -1;
+  }
+  .about__body {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+  .about__body .lead {
+    color: var(--ink);
+  }
+
+  .about__facts {
+    margin-top: 1rem;
+    border-top: 1px solid var(--line-light);
+  }
+  .about__facts > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line-light);
+  }
+  .about__facts dt {
+    padding-top: 0.2rem;
+  }
+  .about__facts dd {
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 768px) {
+    .about__main {
+      grid-column: 1 / span 7;
+      grid-row: 1 / span 2;
+    }
+    .about__side {
+      grid-column: 9 / span 4;
+      grid-row: 1;
+      align-self: start;
+      margin-top: clamp(4rem, 12vw, 12rem);
+    }
+    .about__body {
+      grid-column: 8 / span 5;
+      grid-row: 3;
+      margin-top: clamp(2rem, 5vw, 5rem);
+      padding-left: var(--gutter);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .about__body {
+      grid-column: 8 / span 4;
+      grid-row: 2 / span 2;
+      margin-top: 0;
+      align-self: end;
+    }
+    .about__side {
+      grid-column: 9 / span 3;
+      margin-top: 0;
+    }
+    .about__main {
+      grid-row: 1 / span 3;
+    }
+  }
+</style>

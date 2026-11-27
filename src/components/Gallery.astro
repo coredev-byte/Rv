@@ -1,0 +1,111 @@
+---
+import { gallery } from '../data/images';
+import Media from './Media.astro';
+
+// Composição editorial: cada peça tem posição própria no grid de 12 colunas.
+const speeds: Record<string, number> = { b: 0.9, d: 0.94, f: 0.92, h: 0.9 };
+---
+<section class="section gallery" id="trabalhos" aria-labelledby="trabalhos-title">
+  <div class="container">
+    <header class="section-head">
+      <span class="label index">04</span>
+      <span class="label">Trabalhos</span>
+      <span class="label muted">Galeria</span>
+    </header>
+
+    <div class="grid gallery__intro">
+      <h2 class="h2 gallery__title" id="trabalhos-title" data-lines>
+        <span class="line"><span>Instalações, equipamentos</span></span>
+        <span class="line"><span class="muted">e ambientes climatizados.</span></span>
+      </h2>
+      <p class="gallery__note label muted" data-reveal>
+        Imagens ilustrativas. Em breve, registros dos atendimentos da RV.
+      </p>
+    </div>
+
+    <ul class="grid gallery__grid">
+      {gallery.map((item, i) => (
+        <li class={`gallery__item gallery__item--${item.area}`} data-speed={speeds[item.area]}>
+          <figure>
+            <Media
+              id={item.id}
+              alt={item.alt}
+              ratio={item.ratio}
+              hover
+              mask={i % 3 === 1 ? 'left' : 'up'}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              widths={[480, 768, 1080, 1440]}
+            />
+            <figcaption class="gallery__caption" data-reveal>
+              <span class="label muted">{String(i + 1).padStart(2, '0')}</span>
+              <span>{item.caption}</span>
+              <span class="label muted">{item.meta}</span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .gallery {
+    background: var(--ink);
+  }
+  .gallery__intro {
+    row-gap: 1.5rem;
+    margin-bottom: clamp(3.5rem, 2rem + 6vw, 8rem);
+  }
+  .gallery__title {
+    grid-column: 1 / -1;
+  }
+  .gallery__note {
+    grid-column: 1 / -1;
+    max-width: 22rem;
+  }
+
+  .gallery__grid {
+    row-gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  }
+  .gallery__item {
+    grid-column: 1 / -1;
+  }
+  .gallery__item--b,
+  .gallery__item--h {
+    grid-column: 2 / -1;
+  }
+  .gallery__item--c,
+  .gallery__item--e {
+    grid-column: 1 / span 3;
+  }
+
+  .gallery__caption {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-top: 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 768px) {
+    .gallery__title {
+      grid-column: 1 / span 9;
+    }
+    .gallery__note {
+      grid-column: 10 / span 3;
+      align-self: end;
+    }
+    .gallery__grid {
+      row-gap: clamp(3rem, 2rem + 4vw, 7rem);
+    }
+    .gallery__item--a { grid-column: 1 / span 7; }
+    .gallery__item--b { grid-column: 9 / span 4; margin-top: clamp(4rem, 12vw, 12rem); }
+    .gallery__item--c { grid-column: 2 / span 4; }
+    .gallery__item--d { grid-column: 7 / span 6; margin-top: clamp(3rem, 8vw, 8rem); }
+    .gallery__item--e { grid-column: 1 / span 4; margin-top: clamp(2rem, 5vw, 5rem); }
+    .gallery__item--f { grid-column: 6 / span 7; }
+    .gallery__item--g { grid-column: 1 / span 6; }
+    .gallery__item--h { grid-column: 8 / span 4; margin-top: clamp(4rem, 10vw, 10rem); }
+  }
+</style>

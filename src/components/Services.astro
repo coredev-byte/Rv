@@ -1,0 +1,271 @@
+---
+import { services, unsplash } from '../data/images';
+import Media from './Media.astro';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = pad(services.length);
+---
+<section class="section services" id="servicos" aria-labelledby="servicos-title" data-services>
+  <div class="container">
+    <header class="section-head">
+      <span class="label index">02</span>
+      <span class="label">Serviços</span>
+      <span class="label muted">{total} especialidades</span>
+    </header>
+
+    <div class="services__intro grid">
+      <h2 class="h2 services__title" id="servicos-title" data-lines>
+        <span class="line"><span>Soluções completas</span></span>
+        <span class="line"><span class="muted">em ar-condicionado.</span></span>
+      </h2>
+      <p class="lead muted services__lead" data-reveal>
+        Cada serviço é executado com procedimento técnico, ferramentas adequadas e atenção ao
+        ambiente do cliente.
+      </p>
+    </div>
+
+    <div class="services__layout">
+      <div class="services__visual" aria-hidden="true">
+        <div class="services__frame" data-mask>
+          {services.map((s, i) => (
+            <div class:list={['services__slide', i === 0 && 'is-active']} data-service-slide={i}>
+              <img
+                src={unsplash(s.image.id, 1080, 1350)}
+                srcset={[640, 900, 1200].map((w) => `${unsplash(s.image.id, w, Math.round(w * 1.25))} ${w}w`).join(', ')}
+                sizes="(min-width: 1024px) 40vw, 1px"
+                alt=""
+                width="1080"
+                height="1350"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          ))}
+          <p class="services__counter label">
+            <span class="services__counter-current" data-service-counter>01</span>
+            <span class="muted">/ {total}</span>
+          </p>
+        </div>
+      </div>
+
+      <ol class="services__list">
+        {services.map((s, i) => (
+          <li class:list={['service', i === 0 && 'is-active']} data-service={i}>
+            <article>
+              <div class="service__head">
+                <span class="label service__num">{pad(i + 1)}</span>
+                <h3 class="service__title">{s.title}</h3>
+              </div>
+              <Media
+                id={s.image.id}
+                alt={s.image.alt}
+                ratio="4/3"
+                sizes="100vw"
+                widths={[480, 768, 1080]}
+                class="service__media"
+              />
+              <div class="service__body" data-reveal>
+                <p>{s.text}</p>
+                <ul class="service__tags">
+                  {s.tags.map((t) => <li class="label">{t}</li>)}
+                </ul>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    background: var(--ink);
+  }
+
+  .services__intro {
+    row-gap: 1.5rem;
+    margin-bottom: clamp(3.5rem, 2rem + 6vw, 8rem);
+  }
+  .services__title {
+    grid-column: 1 / -1;
+  }
+  .services__lead {
+    grid-column: 1 / -1;
+    max-width: 28rem;
+  }
+
+  /* Lista */
+  .service {
+    border-top: 1px solid var(--line-dark);
+  }
+  .service:last-child {
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .service article {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 2rem 2.5rem;
+  }
+  .service__head {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    align-items: baseline;
+  }
+  .service__num {
+    color: var(--blue-light);
+  }
+  .service__title {
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .service__body {
+    display: grid;
+    gap: 1.25rem;
+    color: rgba(238, 241, 244, 0.72);
+    max-width: 34rem;
+  }
+  .service__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .service__tags li {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius);
+    color: var(--steel);
+  }
+
+  .services__visual {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .services__title {
+      grid-column: 1 / span 8;
+    }
+    .services__lead {
+      grid-column: 1 / span 6;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .services__title {
+      grid-column: 1 / span 8;
+    }
+    .services__lead {
+      grid-column: 9 / span 4;
+      align-self: end;
+    }
+  }
+
+  /* Desktop: imagem fixa que troca conforme o serviço ativo */
+  @media (min-width: 1024px) {
+    .services__layout {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+    .services__visual {
+      display: block;
+      grid-column: 1 / span 5;
+      position: relative;
+    }
+    .services__frame {
+      position: sticky;
+      top: calc(var(--header-h) + 3vh);
+      height: calc(100svh - var(--header-h) - 6vh);
+      max-height: 52rem;
+      overflow: hidden;
+      background: var(--ink-3);
+    }
+    .services__slide {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      clip-path: inset(100% 0 0 0);
+      transition: clip-path 1.1s var(--ease-in-out);
+    }
+    .services__slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.18);
+      transition: transform 1.6s var(--ease-out);
+    }
+    .services__slide.is-prev {
+      z-index: 1;
+      clip-path: inset(0 0 0 0);
+      transition: none;
+    }
+    .services__slide.is-active {
+      z-index: 2;
+      clip-path: inset(0 0 0 0);
+    }
+    .services__slide.is-active img {
+      transform: scale(1);
+    }
+    .services__counter {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      z-index: 3;
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.875rem 1rem;
+      background: var(--ink);
+    }
+
+    .services__list {
+      grid-column: 7 / span 6;
+    }
+    .service article {
+      min-height: 62svh;
+      align-content: center;
+      padding-block: 3.5rem;
+    }
+    .service :global(.service__media) {
+      display: none;
+    }
+    .service__title,
+    .service__num {
+      transition: color 0.6s var(--ease-out);
+    }
+    .service__title {
+      font-size: clamp(2rem, 1rem + 2vw, 3.25rem);
+      color: rgba(238, 241, 244, 0.32);
+    }
+    .service.is-active .service__title {
+      color: var(--white);
+    }
+    .service__num {
+      color: var(--steel-dark);
+    }
+    .service.is-active .service__num {
+      color: var(--blue-light);
+    }
+    .service__body > * {
+      transition: opacity 0.6s var(--ease-out);
+    }
+    .service:not(.is-active) .service__body > * {
+      opacity: 0.35;
+    }
+    .service__head {
+      grid-template-columns: 4rem 1fr;
+    }
+    .service__body {
+      padding-left: 4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .services__slide,
+    .services__slide img {
+      transition: none;
+    }
+  }
+</style>

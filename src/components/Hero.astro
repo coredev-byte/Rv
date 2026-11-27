@@ -1,0 +1,321 @@
+---
+import { site } from '../data/site';
+import { images } from '../data/images';
+import Button from './Button.astro';
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+
+const lines = ['Conforto térmico.', 'Instalação profissional.', 'Qualidade em cada detalhe.'];
+---
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__media" data-hero-media>
+    <div class="hero__zoom">
+      <Media
+        id={images.hero.id}
+        alt={images.hero.alt}
+        priority
+        mask={false}
+        sizes="(min-width: 1024px) 44vw, 100vw"
+        position="50% 30%"
+        class="hero__img"
+      />
+    </div>
+    <p class="hero__tag label" aria-hidden="true">
+      <span>Ambiente residencial</span>
+      <span>Split hi-wall</span>
+    </p>
+  </div>
+
+  <div class="container hero__inner">
+    <div class="hero__copy" data-hero-copy>
+      <p class="label hero__eyebrow intro" style="--d: 0.15s">
+        <span class="hero__pulse" aria-hidden="true"></span>
+        Climatização residencial e comercial
+      </p>
+
+      <h1 class="hero__title" id="hero-title">
+        {lines.map((text, i) => (
+          <span class="line">
+            <span class:list={['intro-line', i === 2 && 'hero__title-muted']} style={`--d: ${0.25 + i * 0.1}s`}>
+              {text}
+            </span>
+          </span>
+        ))}
+      </h1>
+
+      <div class="hero__bottom">
+        <p class="lead hero__lead intro" style="--d: 0.7s">
+          Instalação, limpeza, higienização e manutenção de ar-condicionado com equipamentos
+          profissionais, garantia nos serviços e emissão de nota fiscal.
+        </p>
+        <div class="hero__actions intro" style="--d: 0.8s">
+          <Button href={site.whatsapp} label="Solicitar orçamento" icon="whatsapp" external size="lg" />
+          <a class="hero__secondary link-u" href="#servicos">
+            Conheça os serviços
+            <Icon name="arrow-down" class="hero__secondary-icon" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <dl class="hero__meta intro" style="--d: 0.95s">
+      <div>
+        <dt class="label muted">Serviços</dt>
+        <dd>Instalação, limpeza e manutenção</dd>
+      </div>
+      <div>
+        <dt class="label muted">Atendimento</dt>
+        <dd>Residencial e comercial</dd>
+      </div>
+      <div>
+        <dt class="label muted">Horário</dt>
+        <dd>{site.hours.label}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--header-h) + clamp(2rem, 6vw, 4rem));
+    background: var(--ink);
+    overflow: clip;
+  }
+
+  .hero__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--steel);
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .hero__pulse {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue-light);
+  }
+  .hero__pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--blue-light);
+    animation: pulse 2.8s var(--ease-out) infinite;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+
+  .hero__title {
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 0.94;
+    letter-spacing: -0.052em;
+    color: var(--white);
+  }
+  .hero__title-muted {
+    color: var(--steel);
+  }
+
+  .hero__bottom {
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+  .hero__lead {
+    max-width: 32rem;
+    color: rgba(238, 241, 244, 0.78);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2rem;
+  }
+  .hero__secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .hero__secondary :global(.hero__secondary-icon) {
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .hero__secondary:hover :global(.hero__secondary-icon) {
+    transform: translateY(3px);
+  }
+
+  /* Imagem */
+  .hero__media {
+    position: relative;
+    order: 2;
+    margin: clamp(2.5rem, 8vw, 4rem) var(--pad-x) 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .hero__zoom {
+    position: absolute;
+    inset: 0;
+  }
+  .hero__zoom :global(.hero__img) {
+    position: absolute;
+    inset: 0;
+  }
+  .hero__tag {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--ink);
+    color: var(--steel);
+  }
+  .hero__tag span + span::before {
+    content: '/';
+    margin-right: 1rem;
+    color: var(--steel-dark);
+  }
+
+  .hero__meta {
+    order: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem var(--gutter);
+    margin-top: clamp(3rem, 8vw, 5rem);
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid var(--line-dark);
+  }
+  .hero__meta dd {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--ice);
+  }
+  .hero__meta > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 640px) {
+    .hero__meta {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .hero__meta > div:first-child {
+      grid-column: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      min-height: 100svh;
+      min-height: max(100svh, 46rem);
+      padding-top: calc(var(--header-h) + clamp(3rem, 9vh, 7rem));
+    }
+    .hero__media {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 39%;
+      margin: 0;
+      aspect-ratio: auto;
+    }
+    .hero__copy {
+      width: 61%;
+      padding-right: calc(var(--gutter) * 2);
+    }
+    .hero__title {
+      font-size: clamp(3.25rem, 4.3vw, 6.75rem);
+    }
+    .hero__bottom {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero__meta {
+      width: calc(61% - var(--pad-x));
+      margin-top: auto;
+      padding-block: 1.5rem 2.25rem;
+    }
+  }
+
+
+  /* Intro (CSS puro, não depende do carregamento do JS) */
+  @media (prefers-reduced-motion: no-preference) {
+    .intro-line {
+      animation: line-in 1.3s var(--ease-out) var(--d) both;
+    }
+    .intro {
+      animation: fade-up 1.2s var(--ease-out) var(--d) both;
+    }
+    .hero__media {
+      animation: mask-in 1.5s var(--ease-in-out) 0.1s both;
+    }
+    .hero__zoom {
+      animation: zoom-out 2.2s var(--ease-out) 0.1s both;
+    }
+    .hero__tag {
+      animation: fade-in 0.8s var(--ease-out) 1.3s both;
+    }
+  }
+  @keyframes line-in {
+    from {
+      transform: translate3d(0, 110%, 0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1.5rem, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes mask-in {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes zoom-out {
+    from {
+      transform: scale(1.22);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+</style>
