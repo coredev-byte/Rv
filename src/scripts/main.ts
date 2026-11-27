@@ -280,7 +280,7 @@ function initScrub() {
     const words = $$('.word', p);
     gsap.fromTo(
       words,
-      { opacity: 0.16 },
+      { opacity: 0.5 },
       {
         opacity: 1,
         ease: 'none',
@@ -296,7 +296,7 @@ function initScrub() {
     if (!title) return;
     gsap.fromTo(
       title,
-      { color: '#b9c1cb' },
+      { color: '#7a8491' },
       {
         color: '#0a0e13',
         ease: 'none',
