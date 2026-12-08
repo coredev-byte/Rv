@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dentale Odontologia Integrada | Clínica odontológica em Maceió</title>
+<meta name="description" content="Clínica odontológica em Maceió, com unidades no Poço e no Tabuleiro. Implante dentário, prótese, Invisalign, estética e clínica geral. Agende sua avaliação pelo WhatsApp.">
+<meta property="og:title" content="Dentale Odontologia Integrada">
+<meta property="og:description" content="Mais que sorrisos, confiança em cada detalhe. Unidades no Poço e no Tabuleiro, Maceió.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://dentale-odontologia.vercel.app/assets/implante-post.webp">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,200..800;1,400..500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dentist",
+  "name": "Dentale Odontologia Integrada",
+  "address": {"@type": "PostalAddress","streetAddress": "R. Cap. Marinho Falcão, 832","addressLocality": "Maceió","addressRegion": "AL","postalCode": "57025-260","addressCountry": "BR"},
+  "openingHours": "Mo-Fr 08:00-18:00",
+  "sameAs": ["https://www.instagram.com/dentaleodontologiaintegrada"]
+}
+</script>
+<style>
+:root{
+  --wine:#40101E; --wine-2:#5A1A2B; --ink:#1D1719; --muted:#6B5F62; --line:#D9CEC6;
+  --paper:#F5F0EB; --paper-2:#ECE4DC; --white:#FFFCFA;
+  --wrap:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Montserrat",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(100% - 48px,var(--wrap));margin-inline:auto}
+.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.eyebrow b{color:var(--wine);font-weight:700}
+.rule{width:56px;height:1px;background:var(--wine);margin:22px 0}
+h1,h2,h3{font-weight:300;line-height:1.08;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4vw,50px);text-transform:uppercase;letter-spacing:.04em}
+h2 strong,h1 strong{font-weight:800;color:var(--wine)}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:16px 26px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--wine);transition:background .25s,color .25s}
+.btn-solid{background:var(--wine);color:#fff}
+.btn-solid:hover{background:var(--wine-2)}
+.btn-line{color:var(--wine)}
+.btn-line:hover{background:var(--wine);color:#fff}
+.btn svg{width:18px;height:18px}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(245,240,235,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:84px}
+.nav img{height:40px;width:auto}
+.nav ul{display:flex;gap:36px;list-style:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.nav ul a{position:relative;padding:6px 0}
+.nav ul a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--wine);transition:width .25s}
+.nav ul a:hover::after{width:100%}
+.nav .btn{padding:12px 20px;font-size:12px}
+.menu-btn{display:none;background:none;border:0;width:40px;height:40px;cursor:pointer}
+.menu-btn span{display:block;width:24px;height:1.5px;background:var(--ink);margin:6px auto}
+
+/* hero */
+.hero{padding:72px 0 0;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:end}
+.hero-copy{padding-bottom:88px}
+.hero h1{font-size:clamp(40px,5.4vw,74px);text-transform:uppercase;letter-spacing:.02em;margin-top:26px}
+.hero h1 em{font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;color:var(--wine);display:block;font-size:.62em;margin-top:10px}
+.hero p.lead{max-width:470px;color:var(--muted);font-size:17px}
+.hero .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px}
+.hero-media{position:relative;align-self:stretch;min-height:600px}
+.hero-media .frame{position:absolute;inset:0 0 0 0;border-radius:280px 280px 0 0;overflow:hidden;background:var(--paper-2)}
+.hero-media img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.hero-media .tag{position:absolute;left:-36px;bottom:56px;background:var(--white);padding:20px 24px;border-left:3px solid var(--wine);box-shadow:0 18px 40px -24px rgba(64,16,30,.45)}
+.hero-media .tag small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.hero-media .tag strong{font-size:18px;font-weight:700;color:var(--wine)}
+.facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--white)}
+.facts .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.facts div.f{padding:28px 0 28px 28px;border-left:1px solid var(--line)}
+.facts div.f:first-child{border-left:0;padding-left:0}
+.facts small{display:block;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+.facts strong{font-size:17px;font-weight:600}
+
+/* pillars */
+section{padding:120px 0}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end;margin-bottom:64px}
+.intro p{color:var(--muted);max-width:460px}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+.pillar{padding:32px 28px 8px 0}
+.pillar + .pillar{padding-left:28px;border-left:1px solid var(--line)}
+.pillar .n{font-size:13px;font-weight:600;color:var(--wine);letter-spacing:.1em}
+.pillar h3{font-size:13px;letter-spacing:.24em;text-transform:uppercase;font-weight:500;margin:28px 0 4px;color:var(--muted)}
+.pillar h4{font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--wine);margin-bottom:14px}
+.pillar p{font-size:15px;color:var(--muted)}
+
+/* treatments */
+.treat{background:var(--white)}
+.t-list{border-top:1px solid var(--line)}
+.t-row{display:grid;grid-template-columns:80px 1.1fr 1.4fr 40px;gap:32px;align-items:center;padding:30px 0;border-bottom:1px solid var(--line);transition:background .25s,padding .25s}
+.t-row:hover{background:var(--paper);padding-inline:20px}
+.t-row .n{font-size:13px;font-weight:600;color:var(--wine)}
+.t-row h3{font-size:24px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.t-row p{color:var(--muted);font-size:15px}
+.t-row svg{width:22px;height:22px;color:var(--wine)}
+
+/* feature */
+.feature{background:var(--wine);color:#F3E8E4;padding:0}
+.feature .wrap{display:grid;grid-template-columns:1fr 1fr;min-height:620px}
+.feature .img{display:flex;flex-direction:column;justify-content:center;padding:80px 0}
+.feature .img a{display:block;background:#fff;padding:14px 14px 0;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);transform:rotate(-1.5deg);max-width:470px}
+.feature .img img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.feature .img figcaption{display:flex;justify-content:space-between;color:var(--ink);font-size:12px;font-weight:600;padding:14px 4px;letter-spacing:.04em}
+.feature .img figcaption span{color:var(--muted);font-weight:500}
+.feature .txt{padding:96px 0 96px 80px;display:flex;flex-direction:column;justify-content:center}
+.feature .eyebrow{color:#C9A9B1}
+.feature h2{color:#fff}
+.feature h2 strong{color:#fff}
+.feature h2 em{font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;display:block;font-size:.8em;margin-top:8px}
+.feature .rule{background:#C9A9B1}
+.feature p{color:#E0CDD1;max-width:440px}
+.feature ul{list-style:none;margin:28px 0 36px;border-top:1px solid rgba(255,255,255,.18)}
+.feature li{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:15px;display:flex;gap:16px}
+.feature li span{color:#C9A9B1;font-weight:600;font-size:13px;padding-top:2px}
+.feature .btn{border-color:#fff;color:#fff;align-self:flex-start}
+.feature .btn:hover{background:#fff;color:var(--wine)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.step{background:var(--white);padding:40px 34px;border:1px solid var(--line)}
+.step .n{font-size:56px;font-weight:200;color:var(--wine);line-height:1}
+.step h3{font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:26px 0 10px}
+.step p{color:var(--muted);font-size:15px}
+
+/* units */
+.units{background:var(--paper-2)}
+.u-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+.unit{background:var(--white);padding:44px 40px;display:flex;flex-direction:column;gap:18px;border-top:3px solid var(--wine)}
+.unit h3{font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--wine)}
+.unit dl{display:grid;grid-template-columns:110px 1fr;gap:10px 16px;font-size:15px}
+.unit dt{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+.unit .btn{align-self:flex-start;margin-top:auto}
+
+/* cta */
+.cta{padding:110px 0;text-align:center}
+.cta h2{max-width:820px;margin:0 auto 18px}
+.cta p{color:var(--muted);margin-bottom:36px}
+
+/* footer */
+footer{background:#1B1214;color:#C9BCBF;padding:80px 0 0;font-size:14px}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:48px;padding-bottom:64px}
+footer img{height:42px;width:auto;margin-bottom:22px}
+footer h5{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#fff;font-weight:600;margin-bottom:20px}
+footer ul{list-style:none;display:grid;gap:10px}
+footer a:hover{color:#fff}
+.social{display:flex;gap:10px;margin-top:24px}
+.social a{width:42px;height:42px;border:1px solid #4A3A3E;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.social a:hover{background:var(--wine);border-color:var(--wine)}
+.social svg{width:18px;height:18px;color:#fff}
+.f-bottom{border-top:1px solid #3A2C30;padding:24px 0;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.04em;color:#8E7F83}
+
+/* whatsapp fab */
+.wa-fab{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:0;background:#1F8F55;color:#fff;border-radius:40px;height:60px;padding:0 18px;box-shadow:0 16px 32px -14px rgba(0,0,0,.45);transition:gap .3s,padding .3s}
+.wa-fab svg{width:26px;height:26px;flex:none}
+.wa-fab span{max-width:0;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600;transition:max-width .35s}
+.wa-fab:hover{gap:10px;padding:0 22px}
+.wa-fab:hover span{max-width:200px}
+
+@media (max-width:960px){
+  .nav ul,.nav .btn{display:none}.menu-btn{display:block}
+  .nav{height:70px}.nav img{height:32px}
+  .hero{padding-top:40px}
+  .hero-grid,.intro,.feature .wrap,.u-grid{grid-template-columns:1fr}
+  .hero-grid{gap:40px}
+  .hero-copy{padding-bottom:0}
+  .hero-media{min-height:440px}
+  .hero-media .tag{left:16px;bottom:24px}
+  .facts .wrap{grid-template-columns:1fr}
+  .facts div.f,.facts div.f:first-child{border-left:0;padding:18px 0;border-top:1px solid var(--line)}
+  .facts div.f:first-child{border-top:0}
+  section{padding:80px 0}
+  .intro{gap:24px;margin-bottom:40px}
+  .pillars{grid-template-columns:1fr 1fr}
+  .pillar,.pillar + .pillar{padding:28px 18px 18px 0;border-left:0}
+  .pillar:nth-child(even){padding-left:18px;border-left:1px solid var(--line)}
+  .t-row{grid-template-columns:44px 1fr;gap:6px 16px;padding:24px 0}
+  .t-row p{grid-column:2}.t-row svg{display:none}
+  .feature .img{padding:56px 24px 0}.feature .img a{transform:none}
+  .feature .txt{padding:64px 24px}
+  .feature .wrap{width:100%}
+  .steps{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr 1fr}
+  .f-grid > div:first-child{grid-column:1/-1}
+  .f-bottom{flex-direction:column;gap:6px}
+  .unit dl{grid-template-columns:1fr;gap:2px}
+  .unit dd{margin-bottom:10px}
+  .eyebrow{letter-spacing:.22em;font-size:11px}
+  .pillar h4{font-size:16px;letter-spacing:.03em}
+  .feature .img figcaption{flex-direction:column;gap:2px}
+  .btn{letter-spacing:.1em;padding:15px 20px}
+  .hero .actions .btn{width:100%;justify-content:center}
+  .nav ul{position:absolute;top:70px;left:0;right:0;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--line);padding:8px 24px 20px}
+  .nav ul li a{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
+  header.open .nav ul{display:flex}
+  .wa-fab{right:16px;bottom:16px;height:56px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#inicio" aria-label="Dentale Odontologia Integrada"><img src="assets/logo.webp" alt="Dentale Odontologia Integrada"></a>
+    <ul>
+      <li><a href="#clinica">A clínica</a></li>
+      <li><a href="#tratamentos">Tratamentos</a></li>
+      <li><a href="#unidades">Unidades</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+    <a class="btn btn-solid js-wa" href="#">Agendar avaliação</a>
+    <button class="menu-btn" aria-label="Abrir menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero" style="padding-bottom:0">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Odontologia integrada · <b>Maceió</b></p>
+        <h1>Mais que sorrisos, <strong>confiança</strong> <em>em cada detalhe.</em></h1>
+        <div class="rule"></div>
+        <p class="lead">Todos os procedimentos odontológicos com os melhores profissionais e o cuidado que você merece, em duas unidades: Poço e Tabuleiro.</p>
+        <div class="actions">
+          <a class="btn btn-solid js-wa" href="#">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
+            Agendar pelo WhatsApp
+          </a>
+          <a class="btn btn-line" href="#tratamentos">Ver tratamentos</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <div class="frame"><img src="assets/implante.webp" alt="Modelo de implante dentário com coroa em porcelana"></div>
+        <div class="tag"><small>Garantia de satisfação</small><strong>em todos os serviços</strong></div>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="wrap">
+        <div class="f"><small>Unidades</small><strong>Poço e Tabuleiro</strong></div>
+        <div class="f"><small>Atendimento</small><strong>Segunda a sexta, 08h às 18h</strong></div>
+        <div class="f"><small>Agendamento</small><strong>Direto pelo WhatsApp</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="clinica">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Na <b>Dentale</b> temos</p>
+          <div class="rule"></div>
+          <h2><strong>Excelência</strong><br>em resultados</h2>
+        </div>
+        <p>O nosso lema é entregar o melhor para nossos pacientes. Utilizamos os melhores materiais do mercado e acompanhamos cada etapa do tratamento de perto.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="n">01</span><h3>O melhor em</h3><h4>Estética</h4><p>Um sorriso mais bonito, harmônico e natural.</p></div>
+        <div class="pillar"><span class="n">02</span><h3>O melhor em</h3><h4>Qualidade</h4><p>Tecnologia, precisão e cuidado em cada etapa.</p></div>
+        <div class="pillar"><span class="n">03</span><h3>O melhor em</h3><h4>Durabilidade</h4><p>Resultados que permanecem com você por muito mais tempo.</p></div>
+        <div class="pillar"><span class="n">04</span><h3>Os melhores</h3><h4>Profissionais</h4><p>Você é acompanhado por uma equipe que entrega excelência.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="treat" id="tratamentos">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Tratamentos</p>
+          <div class="rule"></div>
+          <h2>Odontologia <strong>integrada</strong></h2>
+        </div>
+        <p>Do check-up à reabilitação completa do sorriso, tudo em um só lugar, com um plano feito para o seu caso.</p>
+      </div>
+      <div class="t-list">
+        <a class="t-row js-wa" href="#" data-msg="Olá! Gostaria de saber mais sobre implante dentário."><span class="n">01</span><h3>Implante dentário</h3><p>Reposição de dentes perdidos com função e aparência naturais, indicada após avaliação completa.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="t-row js-wa" href="#" data-msg="Olá! Gostaria de saber mais sobre prótese dentária."><span class="n">02</span><h3>Prótese dentária</h3><p>Próteses fixas e removíveis, ajustadas para conforto, firmeza e um sorriso seguro.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="t-row js-wa" href="#" data-msg="Olá! Gostaria de saber mais sobre Invisalign."><span class="n">03</span><h3>Invisalign</h3><p>Alinhadores transparentes para corrigir o sorriso com discrição, em qualquer idade.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="t-row js-wa" href="#" data-msg="Olá! Gostaria de saber mais sobre estética dental."><span class="n">04</span><h3>Estética dental</h3><p>Clareamento, facetas e harmonização do sorriso com resultado natural.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="t-row js-wa" href="#" data-msg="Olá! Gostaria de agendar uma consulta de clínica geral."><span class="n">05</span><h3>Clínica geral</h3><p>Consultas, limpeza, restaurações e prevenção para manter a saúde bucal em dia.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <figure class="img"><a href="https://www.instagram.com/dentaleodontologiaintegrada" target="_blank" rel="noopener"><img src="assets/implante-post.webp" alt="Publicação da Dentale sobre implante dentário"><figcaption>@dentaleodontologiaintegrada <span>Ver no Instagram →</span></figcaption></a></figure>
+      <div class="txt">
+        <p class="eyebrow">Implante dentário</p>
+        <div class="rule"></div>
+        <h2><strong>Implante</strong> realmente <em>é pra você?</em></h2>
+        <p style="margin-top:22px">Entenda os principais fatores que influenciam na indicação do implante e descubra se ele é a melhor solução para o seu caso.</p>
+        <ul>
+          <li><span>01</span>Avaliação da saúde óssea e gengival</li>
+          <li><span>02</span>Planejamento individual com exames</li>
+          <li><span>03</span>Acompanhamento em todas as etapas</li>
+        </ul>
+        <a class="btn js-wa" href="#" data-msg="Olá! Quero saber se o implante é indicado para o meu caso.">Fazer minha avaliação</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Como funciona</p>
+          <div class="rule"></div>
+          <h2>Da conversa ao <strong>sorriso</strong></h2>
+        </div>
+        <p>Prepare-se para voltar a sorrir. Marque agora mesmo sua consulta e vamos iniciar a mudança que você sempre sonhou.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Agende</h3><p>Fale com a nossa equipe pelo WhatsApp e escolha a unidade e o horário.</p></div>
+        <div class="step"><div class="n">02</div><h3>Avaliação</h3><p>Entendemos o seu caso, examinamos com calma e tiramos todas as dúvidas.</p></div>
+        <div class="step"><div class="n">03</div><h3>Seu plano</h3><p>Você recebe um plano de tratamento claro, com etapas e prazos definidos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="units" id="unidades">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Unidades</p>
+          <div class="rule"></div>
+          <h2>Perto de <strong>você</strong></h2>
+        </div>
+        <p>Duas unidades em Maceió, com o mesmo padrão de atendimento.</p>
+      </div>
+      <div class="u-grid">
+        <div class="unit">
+          <p class="eyebrow">Unidade</p>
+          <h3>Poço</h3>
+          <dl>
+            <dt>Endereço</dt><dd>R. Cap. Marinho Falcão, 832<br>Poço, Maceió - AL, 57025-260</dd>
+            <dt>Horário</dt><dd>Segunda a sexta, 08h às 18h</dd>
+          </dl>
+          <a class="btn btn-line" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=R.+Cap.+Marinho+Falc%C3%A3o%2C+832+-+Po%C3%A7o%2C+Macei%C3%B3+-+AL">Como chegar</a>
+        </div>
+        <div class="unit">
+          <p class="eyebrow">Unidade</p>
+          <h3>Tabuleiro</h3>
+          <dl>
+            <dt>Endereço</dt><dd>Tabuleiro do Martins<br>Maceió - AL</dd>
+            <dt>Horário</dt><dd>Segunda a sexta, 08h às 18h</dd>
+          </dl>
+          <a class="btn btn-line" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Dentale+Odontologia+Integrada+Tabuleiro+Macei%C3%B3">Como chegar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="contato">
+    <div class="wrap">
+      <p class="eyebrow">Dentale.</p>
+      <div class="rule" style="margin-inline:auto"></div>
+      <h2>Seu sorriso, nossa <strong>maior conquista</strong></h2>
+      <p>Resultados reais e garantia de satisfação em todos os nossos serviços.</p>
+      <a class="btn btn-solid js-wa" href="#">Agendar minha consulta</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-grid">
+    <div>
+      <img src="assets/logo.webp" alt="Dentale Odontologia Integrada" style="filter:brightness(0) invert(1)">
+      <p style="max-width:300px">Clínica odontológica em Maceió. Saúde, estética e qualidade de vida.</p>
+      <div class="social">
+        <a href="https://www.instagram.com/dentaleodontologiaintegrada" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+        <a href="https://www.facebook.com/search/top?q=Dentale%20Odontologia%20Integrada" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4V10.5H7.8v3h2.6V21h3.1Z"/></svg></a>
+        <a class="js-wa" href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <h5>Navegação</h5>
+      <ul><li><a href="#clinica">A clínica</a></li><li><a href="#tratamentos">Tratamentos</a></li><li><a href="#unidades">Unidades</a></li><li><a href="#contato">Contato</a></li></ul>
+    </div>
+    <div>
+      <h5>Unidades</h5>
+      <ul><li>Poço · R. Cap. Marinho Falcão, 832</li><li>Tabuleiro · Maceió - AL</li></ul>
+    </div>
+    <div>
+      <h5>Atendimento</h5>
+      <ul><li>Segunda a sexta</li><li>08h às 18h</li><li><a class="js-wa" href="#">Agendar pelo WhatsApp</a></li></ul>
+    </div>
+  </div>
+  <div class="wrap f-bottom">
+    <span>© 2026 Dentale Odontologia Integrada. Todos os direitos reservados.</span>
+    <span>Desenvolvido por Aureon</span>
+  </div>
+</footer>
+
+<a class="wa-fab js-wa" href="#" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
+  <span>Agende sua consulta</span>
+</a>
+
+<script>
+  const header = document.querySelector("header");
+  document.querySelector(".menu-btn").addEventListener("click", () => header.classList.toggle("open"));
+  document.querySelectorAll(".nav ul a").forEach(a => a.addEventListener("click", () => header.classList.remove("open")));
+  // Número da clínica: DDI + DDD + número, só dígitos (ex.: 5582999999999).
+  const WHATSAPP = "";
+  const DEFAULT_MSG = "Olá! Vim pelo site e gostaria de agendar uma avaliação na Dentale.";
+  document.querySelectorAll(".js-wa").forEach(a => {
+    const msg = encodeURIComponent(a.dataset.msg || DEFAULT_MSG);
+    a.href = `https://wa.me/${WHATSAPP}?text=${msg}`;
+    a.target = "_blank"; a.rel = "noopener";
+  });
+</script>
+</body>
+</html>
