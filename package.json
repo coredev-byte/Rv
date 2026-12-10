@@ -1,0 +1,15 @@
+{
+  "name": "tribunal-live",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tribunal da IA: live interativa 24h no TikTok, rodando local (Ollama + Kokoro)",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "teste": "node server/index.mjs --teste"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^1.2.3"
+  },
+  "engines": { "node": ">=20" }
+}

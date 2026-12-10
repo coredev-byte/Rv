@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tribunal da IA</title>
+<meta name="claude:search" content="Protótipo jogável de uma live interativa do TikTok em formato vertical: um juiz 3D arredondado julga as confissões do chat, com fila de personagens, ficha policial do réu, júri popular votando culpado ou inocente, castigos animados e efeitos de presentes. Um painel de teste simula comentários, votos e presentes. Lembra um jogo de tribunal de comédia estilo Roblox.">
+<style>
+  /* Layout pensado pro TikTok: tudo que importa fica na faixa do meio (≈10% a 70% da altura),
+     porque o topo tem o nome do criador e os espectadores, e o rodapé tem os comentários e o teclado.
+     1em no HUD = 1% da largura da tela, então tudo escala igual no OBS (1080x1920) e no celular. */
+  :root { --ouro:#f6c945; --ouro2:#ffe38a; --vinho:#7a1f2b; --vinho2:#4a0f19; --tinta:#1b1410; --papel:#fbf3df; --verde:#22b866; --vermelho:#e23b3b; --vidro:rgba(18,11,8,.78); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:#0d0a08; overflow:hidden; font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; color:#fff; -webkit-user-select:none; user-select:none; }
+  #palco { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); aspect-ratio:9/16; height:100%; max-width:100%; overflow:hidden; background:#140f0b; }
+  @supports not (aspect-ratio:9/16) { #palco { width:56.25vh; } }
+  canvas#tela { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #palco::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 42%, transparent 50%, rgba(0,0,0,.6) 100%); }
+  #hud { position:absolute; inset:0; z-index:2; pointer-events:none; font-size:var(--u,4px); }
+  #hud.tremer { animation:tremer .35s linear; }
+  @keyframes tremer { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-1em,.6em)} 40%{transform:translate(.8em,-.8em)} 60%{transform:translate(-.6em,-.4em)} 80%{transform:translate(.5em,.6em)} }
+  @keyframes pulsa { 50% { transform:scale(1.06); } }
+  @keyframes brilho { 0% { background-position:-200% 0 } 100% { background-position:200% 0 } }
+
+  /* Topo: placar + título */
+  #topo { position:absolute; top:9%; left:3em; right:3em; display:flex; justify-content:space-between; align-items:center; gap:1.5em; }
+  .pill { flex:none; background:var(--vidro); border:.12em solid var(--ouro); border-radius:.7em; padding:.3em .55em; font-weight:900; font-size:3.6em; line-height:1; text-align:center; min-width:3.6em; box-shadow:0 .15em .4em rgba(0,0,0,.5); }
+  .pill small { display:block; font-size:.48em; color:var(--ouro); letter-spacing:.1em; margin-bottom:.2em; }
+  #titulo { flex:1; min-width:0; white-space:nowrap; text-align:center; font-size:5.2em; font-weight:900; letter-spacing:.04em; line-height:1; color:transparent;
+    background:linear-gradient(90deg,var(--ouro) 0%,var(--ouro2) 45%,var(--ouro) 55%,var(--ouro) 100%) 0 0/200% 100%; -webkit-background-clip:text; background-clip:text; animation:brilho 5s linear infinite;
+    filter:drop-shadow(0 .06em 0 #7a4b00) drop-shadow(0 .1em .12em rgba(0,0,0,.8)); }
+  #titulo span { display:block; font-size:.38em; letter-spacing:.3em; color:#fff; -webkit-text-fill-color:#fff; margin-top:.2em; }
+
+  /* Tabela de presentes (é ela que vende) */
+  #presentes { position:absolute; top:16.2%; left:2.5em; right:2.5em; display:flex; gap:1.2em; justify-content:center; }
+  .pres { flex:1; min-width:0; background:var(--vidro); border:.3em solid rgba(246,201,69,.55); border-radius:2.2em; padding:1em .6em .9em; text-align:center; line-height:1.05; }
+  .pres .ic { font-size:5em; display:block; }
+  .pres b { display:block; font-size:2.5em; margin-top:.25em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pres span { display:block; font-size:2.1em; color:var(--ouro); font-weight:800; margin-top:.15em; }
+  .pres.pisca { animation:pulsa .5s 3; border-color:var(--ouro); }
+
+  /* Padrinho da hora: uma linha só */
+  #padrinho { position:absolute; top:23.6%; left:0; right:0; text-align:center; transition:opacity .3s; }
+  #hud.emCaso #padrinho { opacity:0; }
+  #padrinho div { display:inline-block; font-size:3.2em; font-weight:800; background:linear-gradient(90deg,var(--vinho2),var(--vinho),var(--vinho2)); border:.2em solid var(--ouro); border-radius:9em; padding:.4em 1.3em; max-width:90%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Ficha do réu: entra grande e depois encolhe pro canto quando o juiz fala */
+  #processo { position:absolute; top:24.2%; left:50%; width:30.6em; transform:translate(-50%,-160%) rotate(-1deg); transform-origin:50% 0; opacity:0; transition:transform .6s cubic-bezier(.2,1.3,.4,1), opacity .4s; color:var(--tinta); border-radius:2.4em; overflow:hidden; font-size:3em;
+    background:repeating-linear-gradient(0deg, transparent 0 1.5em, rgba(122,31,43,.06) 1.5em 1.56em), linear-gradient(160deg,#fffaf0,#f1e2bd); box-shadow:0 1em 2em rgba(0,0,0,.6), inset 0 0 0 .14em #e2cf9f; }
+  #processo.on { transform:translate(-50%,0) rotate(-1deg); opacity:1; }
+  #processo.on.mini { transform:translate(-50%,0) scale(.56) rotate(-1deg); }
+  #processo .cab { display:flex; justify-content:space-between; align-items:center; font-size:.85em; letter-spacing:.1em; font-weight:900; color:var(--ouro); background:linear-gradient(90deg,var(--vinho2),var(--vinho)); padding:.5em .9em; border-bottom:.15em solid var(--ouro); }
+  #processo .corpo { display:flex; gap:.8em; padding:.7em .9em .2em; align-items:flex-start; }
+  #processo .foto { flex:none; width:7.2em; background:#fff; padding:.25em .25em 0; box-shadow:0 .25em .5em rgba(0,0,0,.3); transform:rotate(-3deg); }
+  #processo .foto canvas { width:100%; display:block; }
+  #processo .placaFoto { text-align:center; font-weight:900; letter-spacing:.1em; font-size:.75em; padding:.2em 0 .3em; }
+  #processo .dados { flex:1; min-width:0; }
+  #processo .nome { font-size:1.45em; font-weight:900; line-height:1.05; overflow-wrap:anywhere; }
+  .tag { display:inline-block; color:#fff; font-size:.48em; padding:.2em .5em; border-radius:.4em; margin:.25em .3em 0 0; letter-spacing:.06em; vertical-align:middle; font-weight:900; }
+  .tag.adv { background:#2d6cdf; } .tag.rec { background:var(--vermelho); } .tag.reinc { background:#6a4c93; } .tag.vip { background:#d4148c; }
+  #processo .grade { display:grid; grid-template-columns:1fr 1fr; gap:.15em .6em; margin-top:.35em; }
+  #processo .grade div { font-size:.82em; line-height:1.15; font-weight:700; border-bottom:.06em dotted #c9b98f; padding-bottom:.12em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #processo .grade b { display:block; font-size:.72em; color:#8a7650; letter-spacing:.06em; }
+  #processo .peri i { display:inline-block; width:.9em; height:.55em; margin-right:.12em; border-radius:.12em; background:#d8c9a3; }
+  #processo .peri i.on { background:var(--vermelho); }
+  #processo .bloco { padding:.15em .9em 0; }
+  #processo .lin { font-size:.7em; color:#8a7650; letter-spacing:.1em; font-weight:900; margin-top:.35em; }
+  #processo .conf { font-size:1.08em; font-weight:800; font-style:italic; line-height:1.2; }
+  #processo .crime { font-size:1.15em; font-weight:900; color:var(--vinho); min-height:1.2em; line-height:1.15; }
+  #processo .pe { display:flex; justify-content:space-between; align-items:center; margin:.4em .9em .55em; font-size:.68em; color:#8a7650; font-weight:800; }
+  #processo .barras { width:7em; height:1.3em; background:repeating-linear-gradient(90deg,#1b1410 0 .1em,transparent .1em .22em,#1b1410 .22em .28em,transparent .28em .45em,#1b1410 .45em .62em,transparent .62em .72em); }
+  #carimbo { position:absolute; right:.6em; bottom:1.2em; font-size:2.4em; font-weight:900; letter-spacing:.04em; border:.12em solid; border-radius:.18em; padding:0 .3em; transform:rotate(-14deg) scale(3); opacity:0; transition:transform .25s cubic-bezier(.3,1.6,.5,1), opacity .15s; background:rgba(255,250,240,.5); }
+  #carimbo.on { transform:rotate(-14deg) scale(1); opacity:.95; }
+  #carimbo.CULPADO { color:var(--vermelho); border-color:var(--vermelho); }
+  #carimbo.INOCENTE { color:var(--verde); border-color:var(--verde); }
+
+  /* Júri popular: o chat vota comentando CULPADO ou INOCENTE */
+  #juri { position:absolute; top:51.5%; left:5em; right:5em; opacity:0; transform:translateY(1em); transition:all .35s; }
+  #juri.on { opacity:1; transform:none; }
+  #juri .tit { text-align:center; font-size:2.8em; font-weight:900; letter-spacing:.08em; text-shadow:0 .1em .2em #000; margin-bottom:.4em; }
+  #juri .tit em { font-style:normal; color:var(--ouro); }
+  #juri .barra { display:flex; height:6.5em; border-radius:9em; overflow:hidden; border:.5em solid var(--ouro); box-shadow:0 .5em 1em rgba(0,0,0,.5); font-weight:900; font-size:1em; }
+  #juri .c, #juri .i { display:flex; align-items:center; padding:0 2.5em; font-size:3em; min-width:22%; transition:flex-grow .5s; white-space:nowrap; }
+  #juri .c { background:linear-gradient(180deg,#ff5a5a,#b81f1f); flex-grow:1; } #juri .i { background:linear-gradient(180deg,#3fe08a,#178a4a); justify-content:flex-end; flex-grow:1; }
+  #juri .res { text-align:center; font-size:3em; font-weight:900; margin-top:.4em; min-height:1.2em; text-shadow:0 .1em .2em #000; }
+
+  /* Legenda de quem fala */
+  #legenda { position:absolute; top:60%; left:4em; right:4em; text-align:center; opacity:0; transform:translateY(1.5em); transition:all .25s; }
+  #legenda.on { opacity:1; transform:none; }
+  #legenda .quem { display:inline-block; background:var(--ouro); color:var(--tinta); font-weight:900; letter-spacing:.1em; font-size:3em; padding:.3em 1em; border-radius:.6em .6em 0 0; max-width:90%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #legenda .quem.outro { background:#9fd0ff; } #legenda .quem.reu { background:#ff9fc4; }
+  #legenda .txt { background:rgba(10,7,5,.88); border:.12em solid var(--ouro); border-radius:.5em; padding:.45em .6em; font-size:4.3em; font-weight:800; line-height:1.22; text-shadow:0 .06em .1em #000; max-height:5.3em; overflow:hidden; }
+
+  /* Sentença grande no meio */
+  #pena { position:absolute; left:50%; top:43.5%; transform:translate(-50%,-50%) scale(.5) rotate(-3deg); opacity:0; transition:all .35s cubic-bezier(.3,1.6,.5,1); background:linear-gradient(180deg,var(--vinho),var(--vinho2)); border:.7em solid var(--ouro); padding:2em 4em; border-radius:4em; text-align:center; width:max-content; max-width:88%; box-shadow:0 1em 3em rgba(0,0,0,.7); }
+  #pena.on { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-3deg); }
+  #pena small { display:block; font-size:2.8em; color:var(--ouro); letter-spacing:.18em; font-weight:900; }
+  #pena span { display:block; font-size:5em; font-weight:900; line-height:1.15; margin-top:.15em; }
+
+  /* Meta de curtidas + chamada (logo acima da área dos comentários) */
+  #rodape { position:absolute; top:70.5%; left:4em; right:4em; }
+  #meta { background:var(--vidro); border:.4em solid var(--ouro); border-radius:9em; padding:1em 2.4em; }
+  #meta .lin { display:flex; justify-content:space-between; font-weight:900; font-size:2.8em; }
+  #meta .bar { height:2em; border-radius:9em; background:#3a2a1c; overflow:hidden; margin-top:.8em; }
+  #meta .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#ff5f8f,var(--ouro)); transition:width .6s; }
+  #cta { margin-top:.6em; text-align:center; font-weight:900; font-size:3.4em; color:var(--ouro); text-shadow:0 .08em .15em #000, 0 0 .5em rgba(0,0,0,.8); animation:pulsa 1.6s ease-in-out infinite; }
+
+  #ocioso { position:absolute; left:0; right:0; top:44%; text-align:center; opacity:0; transition:opacity .5s; }
+  #ocioso.on { opacity:1; }
+  #ocioso div { display:inline-block; font-size:6em; font-weight:900; background:var(--vinho); border:.12em solid var(--ouro); border-radius:.5em; padding:.35em .8em; animation:pulsa 1.2s infinite; }
+  #ocioso small { display:block; font-size:.45em; color:var(--ouro); margin-top:.2em; }
+
+  #toasts { position:absolute; left:3em; top:44%; display:flex; flex-direction:column; gap:1.2em; }
+  .toast { font-size:3.2em; background:linear-gradient(90deg,var(--vinho),rgba(122,31,43,.88)); border-left:.35em solid var(--ouro); padding:.55em 1.1em; border-radius:.6em; font-weight:800; animation:entra .4s ease-out, sai .4s ease-in 3.6s forwards; max-width:22em; box-shadow:0 .3em .8em rgba(0,0,0,.5); }
+  @keyframes entra { from { transform:translateX(-120%); } } @keyframes sai { to { transform:translateX(-130%); opacity:0; } }
+
+  #faixa { position:absolute; left:0; right:0; top:38%; text-align:center; opacity:0; transform:scale(.4); transition:all .4s cubic-bezier(.3,1.6,.5,1); }
+  #faixa.on { opacity:1; transform:scale(1); }
+  #faixa div { display:inline-block; font-size:9em; font-weight:900; color:var(--ouro); text-shadow:0 .08em 0 #7a4b00,0 .15em .3em #000; }
+  #faixa small { display:block; font-size:3.6em; font-weight:800; color:#fff; text-shadow:0 .1em .2em #000; }
+
+  /* Áreas que o app do TikTok cobre (só no modo teste, pra conferir) */
+  #zonas { position:absolute; inset:0; z-index:3; pointer-events:none; display:none; }
+  #zonas.on { display:block; }
+  #zonas div { position:absolute; background:rgba(0,170,255,.28); border:2px dashed #4cc3ff; color:#fff; font:700 11px sans-serif; padding:4px; }
+
+  /* Painel de teste (só quando não há servidor) */
+  #som { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.65); z-index:5; }
+  #som button { font-size:5vmin; font-weight:900; padding:1em 1.6em; border-radius:1em; border:.2em solid var(--ouro); background:var(--vinho); color:#fff; }
+  #abreTeste { position:fixed; right:10px; top:10px; z-index:7; display:none; width:46px; height:46px; border-radius:50%; border:2px solid var(--ouro); background:rgba(15,10,7,.9); font-size:22px; }
+  #teste { position:fixed; left:0; right:0; bottom:0; z-index:6; display:none; padding:12px; background:rgba(15,10,7,.96); border-top:2px solid var(--ouro); font-size:15px; }
+  #teste.on { display:block; }
+  #teste h4 { color:var(--ouro); margin-bottom:8px; font-size:15px; }
+  #teste form { display:flex; gap:6px; margin-bottom:8px; }
+  #teste input { flex:1; min-width:0; padding:10px; border-radius:10px; border:1px solid #6b5a3f; background:#221a13; color:#fff; font-size:16px; }
+  #teste .linha { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  #teste button.b { min-height:40px; padding:8px 11px; border-radius:10px; border:1px solid #6b5a3f; background:#3a2a1c; color:#fff; font-size:14px; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="palco">
+  <canvas id="tela"></canvas>
+  <div id="hud">
+    <div id="topo">
+      <div class="pill"><small>NA FILA</small><span id="nFila">0</span></div>
+      <div id="titulo">⚖️ TRIBUNAL DA IA<span>confesse • seja julgado</span></div>
+      <div class="pill"><small>JULGADOS</small><span id="nJulg">0</span></div>
+    </div>
+    <div id="presentes"></div>
+    <div id="padrinho"><div id="padTxt">👑 Padrinho da hora: seja o primeiro 🌹</div></div>
+
+    <div id="processo">
+      <div class="cab"><span>⚖️ FICHA DO RÉU</span><span id="pNum">PROCESSO Nº 00001</span></div>
+      <div class="corpo">
+        <div class="foto"><canvas id="pFoto" width="220" height="260"></canvas><div class="placaFoto" id="pPlaca">#0000</div></div>
+        <div class="dados">
+          <div class="nome" id="pReu">—</div>
+          <div class="grade" id="pDados"></div>
+        </div>
+      </div>
+      <div class="bloco">
+        <div class="lin">CONFISSÃO</div><div class="conf" id="pConf">—</div>
+        <div class="lin">CRIME</div><div class="crime" id="pCrime"></div>
+      </div>
+      <div class="pe"><span class="barras"></span><span id="pData"></span></div>
+      <div id="carimbo"></div>
+    </div>
+
+    <div id="juri"><div class="tit">🗳️ JÚRI POPULAR · comente <em>CULPADO</em> ou <em>INOCENTE</em></div><div class="barra"><div class="c" id="jC">CULPADO 0</div><div class="i" id="jI">0 INOCENTE</div></div><div class="res" id="jRes"></div></div>
+    <div id="pena"><small id="penaTit">SENTENÇA</small><span id="penaTxt"></span></div>
+    <div id="legenda"><div class="quem" id="quem">JUIZ MARRETA</div><div class="txt" id="legTxt"></div></div>
+    <div id="ocioso"><div>COMENTE SEU CRIME 👇<small>o juiz está esperando…</small></div></div>
+    <div id="faixa"><div id="faixaTit"></div><small id="faixaSub"></small></div>
+    <div id="toasts"></div>
+
+    <div id="rodape">
+      <div id="meta"><div class="lin"><span>❤️ <span id="nCurt">0</span> / <span id="nMeta">1000</span></span><span style="color:var(--ouro)">META: RECESSO 🎉</span></div><div class="bar"><i id="barra"></i></div></div>
+      <div id="cta">💬 Confesse seu crime no chat!</div>
+    </div>
+  </div>
+  <div id="zonas"><div style="left:0;top:0;right:0;height:8.5%">topo do TikTok (nome, espectadores)</div><div style="left:0;bottom:0;width:72%;height:31%">comentários do chat</div><div style="right:0;bottom:0;width:18%;height:31%">botões</div></div>
+  <div id="som"><button>▶ Toque para ligar o som</button></div>
+</div>
+
+<button id="abreTeste" type="button" aria-label="Painel de teste">🧪</button>
+<div id="teste">
+  <h4>🧪 Painel de teste (chat falso)</h4>
+  <form id="fConf"><input id="iNome" placeholder="seu nome" style="flex:.45" maxlength="20"><input id="iConf" placeholder="confesse um crime..." maxlength="140"><button class="b">Enviar</button></form>
+  <div class="linha" id="gBtns"></div>
+  <div class="linha"><button class="b" type="button" id="vC">🗳️ votar CULPADO</button><button class="b" type="button" id="vI">🗳️ votar INOCENTE</button><button class="b" type="button" id="bZonas">📱 áreas do TikTok</button><button class="b" type="button" id="fechaTeste">fechar</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+import { NIVEIS_PRESENTE, nivelDoPresente, juizReserva, limparComentario, nomeSeguro, confissaoPadrao } from "./shared.mjs"
+
+const $ = (id) => document.getElementById(id)
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
+const ICONES = { furar: "🌹", advogado: "💼", recurso: "📜", danca: "💃", anistia: "🕊️" }
+
+// ───────────────────────── Escala do HUD ─────────────────────────
+const palco = $("palco"), hud = $("hud")
+function escalar() { hud.style.setProperty("--u", palco.clientWidth / 100 + "px") }
+addEventListener("resize", escalar); escalar()
+
+const CURTO = { furar: "Fura fila", advogado: "Advogado", recurso: "Recurso", danca: "Juiz dança", anistia: "Anistia" }
+$("presentes").innerHTML = [...NIVEIS_PRESENTE].reverse().map((n) =>
+  `<div class="pres" data-n="${n.id}"><span class="ic">${ICONES[n.id]}</span><b>${CURTO[n.id]}</b><span>${n.min === 1 ? "qualquer" : n.min + "+ 🪙"}</span></div>`).join("")
+
+// ───────────────────────── Cena 3D ─────────────────────────
+const canvas = $("tela")
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.outputEncoding = THREE.sRGBEncoding
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.15
+const scene = new THREE.Scene()
+scene.background = new THREE.Color(0x1a120c)
+scene.fog = new THREE.Fog(0x1a120c, 30, 60)
+const camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.1, 100)
+const CAM_BASE = new THREE.Vector3(1.6, 6.8, 19.5), ALVO = new THREE.Vector3(.3, 2.2, 1)
+camera.position.copy(CAM_BASE)
+// Planos de câmera: quem fala ganha o close
+const PLANOS = {
+  geral: [[1.6, 6.8, 19.5], [.3, 2.2, 1]],
+  fila: [[4.6, 4.6, 14], [.4, 2, 5.5]],
+  juiz: [[.8, 4.6, 4.8], [0, 3.3, -3]],
+  martelo: [[3.4, 4.8, 5.4], [.3, 2.8, -2.6]],
+  reu: [[-3.0, 3.9, 6.2], [-.5, 2.7, 1.2]],
+  adv: [[3.7, 3.9, 6.4], [1.3, 2.7, 1.7]],
+}
+const camPos = CAM_BASE.clone(), camAlvo = ALVO.clone(), camPosDest = CAM_BASE.clone(), camAlvoDest = ALVO.clone()
+function plano(nome, corte = false) {
+  const [p, a] = PLANOS[nome]; camPosDest.set(...p); camAlvoDest.set(...a)
+  if (corte) { camPos.copy(camPosDest); camAlvo.copy(camAlvoDest) }
+}
+
+function redimensionar() {
+  const w = palco.clientWidth, h = palco.clientHeight
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix()
+}
+addEventListener("resize", redimensionar); redimensionar()
+
+// Texturas desenhadas na hora (sem baixar imagens)
+function texCanvas(w, h, desenha) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h
+  desenha(c.getContext("2d"), w, h)
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.encoding = THREE.sRGBEncoding; return t
+}
+const texPiso = texCanvas(512, 512, (g, w, h) => {
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#6b4426" : "#5c3a20"; g.fillRect(0, i * h / 8, w, h / 8) }
+  g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 3
+  for (let i = 0; i < 8; i++) { const off = (i % 2) * 128; for (let x = off; x < w + 256; x += 256) { g.beginPath(); g.moveTo(x, i * h / 8); g.lineTo(x, (i + 1) * h / 8); g.stroke() } }
+})
+texPiso.wrapS = texPiso.wrapT = THREE.RepeatWrapping; texPiso.repeat.set(4, 4)
+const texParede = texCanvas(512, 512, (g, w, h) => {
+  g.fillStyle = "#3d2414"; g.fillRect(0, 0, w, h)
+  for (let x = 0; x < w; x += 128) { g.fillStyle = "#4a2c18"; g.fillRect(x + 10, 20, 108, h - 40); g.strokeStyle = "#2a170c"; g.lineWidth = 6; g.strokeRect(x + 10, 20, 108, h - 40) }
+})
+texParede.wrapS = THREE.RepeatWrapping; texParede.repeat.set(5, 1.5)
+const texBrasao = texCanvas(512, 512, (g, w, h) => {
+  g.translate(w / 2, h / 2)
+  g.fillStyle = "#f4c542"; g.beginPath(); g.arc(0, 0, 240, 0, Math.PI * 2); g.fill()
+  g.fillStyle = "#7a1f2b"; g.beginPath(); g.arc(0, 0, 215, 0, Math.PI * 2); g.fill()
+  g.strokeStyle = "#f4c542"; g.fillStyle = "#f4c542"; g.lineWidth = 14; g.lineCap = "round"
+  g.beginPath(); g.moveTo(0, -150); g.lineTo(0, 130); g.moveTo(-70, 130); g.lineTo(70, 130); g.moveTo(-130, -90); g.lineTo(130, -90); g.stroke()
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(130 * s, -90); g.lineTo(95 * s, 10); g.moveTo(130 * s, -90); g.lineTo(165 * s, 10); g.stroke(); g.beginPath(); g.arc(130 * s, 10, 42, 0, Math.PI); g.fill() }
+  g.beginPath(); g.arc(0, -155, 20, 0, Math.PI * 2); g.fill()
+})
+const texPlaca = texCanvas(1024, 160, (g, w, h) => {
+  g.fillStyle = "#f4c542"; g.fillRect(0, 0, w, h); g.fillStyle = "#2a170c"; g.fillRect(8, 8, w - 16, h - 16)
+  g.fillStyle = "#f4c542"; g.font = "900 92px Trebuchet MS, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("JUIZ MARRETA", w / 2, h / 2 + 4)
+})
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .75, metalness: 0, ...o })
+// Libera da memória da placa de vídeo tudo que um personagem usava
+const geoCompartilhada = new Set()
+function descartar(obj) {
+  if (!obj) return
+  obj.parent?.remove(obj)
+  obj.traverse((o) => {
+    if (o.geometry && !geoCompartilhada.has(o.geometry)) o.geometry.dispose()
+    for (const m of [].concat(o.material || [])) { if (m.userData?.fixo) continue; m.map?.dispose(); m.dispose() }
+  })
+}
+// Caixa com cantos arredondados: empurra os vértices do cubo pra uma "pele" de raio r
+const cacheGeo = new Map()
+function caixaRedonda(w, h, d, r) {
+  r = Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001)
+  const chave = [w, h, d, r].map((n) => n.toFixed(3)).join()
+  if (cacheGeo.has(chave)) return cacheGeo.get(chave)
+  if (r <= .005) { const g = new THREE.BoxGeometry(w, h, d); cacheGeo.set(chave, g); geoCompartilhada.add(g); return g }
+  const g = new THREE.BoxGeometry(w, h, d, 10, 10, 10), pos = g.attributes.position, v = new THREE.Vector3(), dentro = new THREE.Vector3()
+  const lim = [w / 2 - r, h / 2 - r, d / 2 - r]
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i)
+    dentro.set(Math.max(-lim[0], Math.min(lim[0], v.x)), Math.max(-lim[1], Math.min(lim[1], v.y)), Math.max(-lim[2], Math.min(lim[2], v.z)))
+    v.sub(dentro); if (v.lengthSq() > 1e-9) v.setLength(r)
+    v.add(dentro); pos.setXYZ(i, v.x, v.y, v.z)
+  }
+  g.computeVertexNormals(); cacheGeo.set(chave, g); geoCompartilhada.add(g); return g
+}
+const caixa = (w, h, d, m, r = Math.min(.09, Math.min(w, h, d) * .18)) => { const me = new THREE.Mesh(caixaRedonda(w, h, d, r), m); me.castShadow = me.receiveShadow = true; return me }
+
+// Sala
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), mat(0xffffff, { map: texPiso, roughness: .6 }))
+piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; piso.material.roughness = .38; piso.material.metalness = .08; scene.add(piso)
+const parede = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), mat(0xffffff, { map: texParede }))
+parede.position.set(0, 6, -5.5); scene.add(parede)
+const brasao = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ map: texBrasao }))
+brasao.position.set(0, 6.3, -5.45); scene.add(brasao)
+for (const x of [-3.4, 3.4]) {
+  const col = caixa(.7, 9, .7, mat(0x6b4426)); col.position.set(x, 4.5, -5.1); scene.add(col)
+}
+for (const x of [-7.5, 7.5]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), mat(0xffffff, { map: texParede })); pl.position.set(x, 6, 6); pl.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(pl) }
+
+// ── Ambientação: placas e referências da internet ──
+function placa2d(w, h, desenha, px = 512) {
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: texCanvas(px, Math.round(px * h / w), desenha), roughness: .7 }))
+}
+const quadroTxt = (fundo, cor, linhas, borda = "#f4c542") => (g, w, hh) => {
+  g.fillStyle = borda; g.fillRect(0, 0, w, hh); g.fillStyle = fundo; g.fillRect(w * .04, w * .04, w * .92, hh - w * .08)
+  g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "middle"
+  linhas.forEach(([txt, tam, peso = 900], i) => { g.font = `${peso} ${tam}px Trebuchet MS, sans-serif`; g.fillText(txt, w / 2, hh * (i + 1) / (linhas.length + 1)) })
+}
+const enfeites = [
+  [placa2d(1.3, 1.7, quadroTxt("#fbf3df", "#7a1f2b", [["LEI Nº 1", 64], ["PROIBIDO", 46, 800], ["ÁUDIO DE", 46, 800], ["5 MINUTOS", 46, 800]])), [4.6, 4.6, -5.4]],
+  [placa2d(1.3, .8, quadroTxt("#1d3c6e", "#fff", [["WI-FI: tribunal", 44, 800], ["senha: culpado", 44, 800]], "#9fd0ff")), [4.6, 3.1, -5.4]],
+  [placa2d(1.2, 1.5, (g, w, hh) => { quadroTxt("#3d2414", "#f4c542", [["", 10], ["", 10], ["", 10], ["FUNCIONÁRIO", 40], ["DO MÊS", 40]])(g, w, hh)
+      g.fillStyle = "#f1c27d"; g.fillRect(w * .3, hh * .12, w * .4, w * .4); g.fillStyle = "#f2efe6"; g.beginPath(); g.arc(w * .3, hh * .22, w * .09, 0, 7); g.arc(w * .7, hh * .22, w * .09, 0, 7); g.fill()
+      g.fillStyle = "#1b1410"; g.fillRect(w * .38, hh * .2, w * .07, w * .07); g.fillRect(w * .55, hh * .2, w * .07, w * .07); g.fillStyle = "#e8e2d4"; g.fillRect(w * .37, hh * .31, w * .26, w * .05) }), [-4.6, 4.8, -5.4]],
+  [placa2d(1.3, .7, quadroTxt("#7a1f2b", "#fff", [["SEXTOU?", 52], ["só depois da sentença", 30, 700]])), [-4.6, 3.3, -5.4]],
+  [placa2d(.9, .35, quadroTxt("#1f9d55", "#fff", [["SAÍDA →", 60]], "#0d5a2e"), 256), [-3.4, 7.6, -4.7]],
+  [placa2d(1.6, .45, quadroTxt("#1b1410", "#ff3b6b", [["● AO VIVO", 70]], "#ff3b6b"), 256), [0, 8.2, -5.4]],
+]
+for (const [m, [x, y, z]] of enfeites) { m.position.set(x, y, z); scene.add(m) }
+// Relógio de parede
+const relogioParede = new THREE.Group(); relogioParede.position.set(2.1, 7.9, -5.4); scene.add(relogioParede)
+relogioParede.add(new THREE.Mesh(new THREE.CircleGeometry(.42, 32), new THREE.MeshStandardMaterial({ color: 0xfbf3df })))
+const ponteiro = caixa(.04, .32, .02, mat(0x1b1410), 0); ponteiro.geometry = ponteiro.geometry.clone().translate(0, .14, 0); ponteiro.position.z = .02; relogioParede.add(ponteiro)
+// TV com as últimas sentenças
+const telaTV = document.createElement("canvas"); telaTV.width = 512; telaTV.height = 300
+const texTV = new THREE.CanvasTexture(telaTV); texTV.encoding = THREE.sRGBEncoding
+const tv = new THREE.Group(); tv.position.set(-2.1, 7.9, -5.35); scene.add(tv)
+const molduraTV = caixa(1.7, 1.05, .1, mat(0x111111)); tv.add(molduraTV)
+const painelTV = new THREE.Mesh(new THREE.PlaneGeometry(1.56, .92), new THREE.MeshBasicMaterial({ map: texTV })); painelTV.position.z = .06; tv.add(painelTV)
+const ultimas = []
+function desenharTV() {
+  const g = telaTV.getContext("2d"); g.fillStyle = "#0b1a2e"; g.fillRect(0, 0, 512, 300)
+  g.fillStyle = "#f4c542"; g.font = "900 34px Trebuchet MS, sans-serif"; g.fillText("ÚLTIMAS SENTENÇAS", 20, 44)
+  g.font = "800 28px Trebuchet MS, sans-serif"
+  ultimas.slice(-5).reverse().forEach((u, i) => { g.fillStyle = u.v === "INOCENTE" ? "#5fe39a" : "#ff6b6b"; g.fillText(`${u.v === "INOCENTE" ? "✔" : "✖"} ${u.nome.slice(0, 14)} · ${u.v}`, 20, 94 + i * 46) })
+  texTV.needsUpdate = true
+}
+desenharTV()
+// Máquina de café do réu e plantas
+const maquina = new THREE.Group(); maquina.position.set(-5.2, 0, -3.6); maquina.rotation.y = .5; scene.add(maquina)
+const corpoMaq = caixa(1.1, 2.4, .8, mat(0xd62f2f)); corpoMaq.position.y = 1.2; maquina.add(corpoMaq)
+const visor = placa2d(.8, 1, quadroTxt("#1b1410", "#f4c542", [["CAFÉ", 70], ["DO RÉU", 50], ["☕ R$ 2", 44, 800]], "#1b1410"), 256); visor.position.set(0, 1.5, .41); maquina.add(visor)
+for (const x of [-3.0, 3.0]) {
+  const vaso = new THREE.Mesh(new THREE.CylinderGeometry(.3, .24, .6, 16), mat(0x8b5a2b)); vaso.position.set(x, .3, -4.5); vaso.castShadow = true; scene.add(vaso)
+  for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 10), mat(0x2f7d3a)); f.scale.set(.6, 1.4, .6); f.position.set(x + Math.cos(i) * .18, 1 + Math.random() * .3, -4.5 + Math.sin(i) * .18); f.rotation.z = Math.cos(i) * .5; scene.add(f) }
+}
+// Ring light e celular no tripé (é uma live, afinal)
+const tripe = new THREE.Group(); tripe.position.set(3.0, 0, 6.2); tripe.rotation.y = -2.4; scene.add(tripe)
+for (let i = 0; i < 3; i++) { const perna = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.2, 6), mat(0x222222)); perna.position.set(Math.cos(i * 2.1) * .25, 1, Math.sin(i * 2.1) * .25); perna.rotation.set(Math.sin(i * 2.1) * .2, 0, -Math.cos(i * 2.1) * .2); tripe.add(perna) }
+const anel = new THREE.Mesh(new THREE.TorusGeometry(.42, .05, 10, 40), new THREE.MeshBasicMaterial({ color: 0xfff6e0 })); anel.position.y = 2.4; tripe.add(anel)
+const cel = caixa(.22, .42, .04, mat(0x111111), .04); cel.position.y = 2.4; tripe.add(cel)
+// Cordão de fila (pedestais dourados com corda vermelha)
+const pedestais = []
+for (let i = 0; i < 7; i++) {
+  for (const x of [.05, 1.75]) {
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 10), mat(0xf4c542, { metalness: .7, roughness: .3 })); ped.position.set(x, .55, 3.6 + i * 1.5); ped.castShadow = true; scene.add(ped)
+    const bola = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), ped.material); bola.position.set(x, 1.12, 3.6 + i * 1.5); scene.add(bola)
+    const pe = new THREE.Mesh(new THREE.CylinderGeometry(.18, .2, .05, 16), ped.material); pe.position.set(x, .03, 3.6 + i * 1.5); scene.add(pe)
+    if (i > 0) { const corda = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.5, 8), mat(0xb3202e)); corda.rotation.x = Math.PI / 2; corda.position.set(x, 1.02, 3.6 + (i - .5) * 1.5); scene.add(corda) }
+  }
+}
+
+// Tapete vermelho com borda dourada
+const tapete = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 12), mat(0x8e1b26, { roughness: .95 }))
+tapete.rotation.x = -Math.PI / 2; tapete.position.set(0, .012, 3.6); tapete.receiveShadow = true; scene.add(tapete)
+for (const x of [-1.25, 1.25]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.12, 12), mat(0xf4c542, { metalness: .5, roughness: .4 })); b.rotation.x = -Math.PI / 2; b.position.set(x, .014, 3.6); scene.add(b) }
+// Rodapé de madeira na parede
+const lambri = caixa(30, 2.2, .2, mat(0x2e1a0d)); lambri.position.set(0, 1.1, -5.4); scene.add(lambri)
+const frisoParede = caixa(30, .12, .26, mat(0xf4c542, { metalness: .6, roughness: .35 })); frisoParede.position.set(0, 2.25, -5.38); scene.add(frisoParede)
+// Janelas altas com luz entrando
+for (const x of [-2.05, 2.05]) {
+  const jan = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.2), new THREE.MeshBasicMaterial({ color: 0xa9cfff }))
+  jan.position.set(x, 5.4, -5.42); scene.add(jan)
+  const arco = new THREE.Mesh(new THREE.CircleGeometry(.55, 24, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0xc5ddff })); arco.position.set(x, 7, -5.42); scene.add(arco)
+  for (const [w, hh, px, py] of [[.08, 3.8, 0, 5.6], [1.1, .07, 0, 5.4], [1.1, .07, 0, 4.4], [1.1, .07, 0, 6.4]]) { const v = caixa(w, hh, .05, mat(0x2a170c)); v.position.set(x + px, py, -5.39); scene.add(v) }
+  const raio = new THREE.Mesh(new THREE.CylinderGeometry(.5, 1.6, 9, 4, 1, true), new THREE.MeshBasicMaterial({ color: 0xbcd8ff, transparent: true, opacity: .06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
+  raio.position.set(x * 1.25, 3.2, -2.5); raio.rotation.set(-.55, Math.PI / 4, x > 0 ? -.25 : .25); scene.add(raio)
+}
+// Bandeiras ao lado das colunas
+for (const x of [-2.75, 2.75]) {
+  const mastro = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 4.2, 8), mat(0xf4c542, { metalness: .7, roughness: .3 })); mastro.position.set(x, 2.1, -4.6); scene.add(mastro)
+  const ponta = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), mastro.material); ponta.position.set(x, 4.25, -4.6); scene.add(ponta)
+  const pano = caixa(.75, 1.2, .03, mat(x < 0 ? 0x7a1f2b : 0x1d3c6e, { roughness: .9 })); pano.position.set(x + (x < 0 ? .4 : -.4), 3.5, -4.6); scene.add(pano)
+}
+// Lustre
+const lustre = new THREE.Group(); lustre.position.set(0, 8.2, 1.2); scene.add(lustre)
+const aro = new THREE.Mesh(new THREE.TorusGeometry(.9, .05, 8, 32), mat(0xf4c542, { metalness: .8, roughness: .25 })); aro.rotation.x = Math.PI / 2; lustre.add(aro)
+for (let i = 0; i < 8; i++) { const v = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c0 })); v.position.set(Math.cos(i * .785) * .9, .1, Math.sin(i * .785) * .9); lustre.add(v) }
+const luzLustre = new THREE.PointLight(0xffd89a, .9, 14, 1.6); luzLustre.position.copy(lustre.position).y -= .4; scene.add(luzLustre)
+// Poeira flutuando na luz
+const poeiraGeo = new THREE.BufferGeometry(), pts = new Float32Array(240 * 3)
+for (let i = 0; i < 240; i++) { pts[i * 3] = (Math.random() - .5) * 9; pts[i * 3 + 1] = Math.random() * 7; pts[i * 3 + 2] = (Math.random() - .5) * 8 }
+poeiraGeo.setAttribute("position", new THREE.BufferAttribute(pts, 3))
+const poeira = new THREE.Points(poeiraGeo, new THREE.PointsMaterial({ color: 0xffe9c4, size: .035, transparent: true, opacity: .55, depthWrite: false }))
+scene.add(poeira)
+
+// Bancada do juiz
+const madeira = mat(0x6e4224), madeiraEsc = mat(0x4a2a15), ouro = mat(0xf4c542, { metalness: .6, roughness: .35 })
+const bancada = new THREE.Group(); bancada.position.set(0, 0, -2.6); scene.add(bancada)
+const frente = caixa(4.8, 2.4, 1.2, madeira); frente.position.y = 1.2; bancada.add(frente)
+const tampo = caixa(5.1, .18, 1.5, madeiraEsc); tampo.position.y = 2.45; bancada.add(tampo)
+const friso = caixa(4.82, .12, 1.22, ouro); friso.position.y = 2.2; bancada.add(friso)
+const placa = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .4), new THREE.MeshBasicMaterial({ map: texPlaca }))
+placa.position.set(0, 1.65, .61); bancada.add(placa)
+const base = caixa(.7, .12, .7, madeiraEsc); base.position.set(1.4, 2.6, .25); bancada.add(base)
+// Painéis entalhados na frente da bancada
+for (const x of [-1.7, 1.7]) { const pn = caixa(1.1, 1.3, .06, madeiraEsc); pn.position.set(x, 1.15, .62); bancada.add(pn); const fr = caixa(1.18, .05, .08, ouro); fr.position.set(x, 1.82, .62); bancada.add(fr) }
+// Abajur verde de banco, livros e papéis
+const abaj = new THREE.Group(); abaj.position.set(-1.6, 2.55, .1); bancada.add(abaj)
+const hasteAb = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .45, 8), ouro); hasteAb.position.y = .22; abaj.add(hasteAb)
+const cupula = new THREE.Mesh(new THREE.CylinderGeometry(.12, .3, .2, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x1f6b3a, emissive: 0x0b3a1c, side: THREE.DoubleSide, roughness: .3 })); cupula.position.y = .48; abaj.add(cupula)
+const luzAb = new THREE.PointLight(0xfff0b0, .8, 3.5, 2); luzAb.position.set(-1.6, 2.85, -2.4); scene.add(luzAb)
+for (let i = 0; i < 3; i++) { const l = caixa(.55, .12, .38, mat([0x7a1f2b, 0x1d3c6e, 0x2f5d3a][i])); l.position.set(-.9, 2.6 + i * .12, .2); l.rotation.y = i * .2; bancada.add(l) }
+const papel = caixa(.5, .01, .65, mat(0xfbf3df)); papel.position.set(.4, 2.55, .25); papel.rotation.y = -.2; bancada.add(papel)
+
+// Personagens em blocos
+function rosto(pele, tipo) {
+  return texCanvas(256, 256, (g, w) => {
+    g.fillStyle = pele; g.fillRect(0, 0, w, w)
+    g.fillStyle = "#1b1410"
+    if (tipo === "juiz") {
+      g.fillRect(52, 78, 60, 14); g.fillRect(144, 78, 60, 14)               // sobrancelhas bravas
+      g.save(); g.translate(82, 85); g.rotate(.25); g.fillRect(-32, -7, 64, 14); g.restore()
+      g.save(); g.translate(174, 85); g.rotate(-.25); g.fillRect(-32, -7, 64, 14); g.restore()
+      g.fillStyle = "#e8e2d4"; g.beginPath(); g.ellipse(128, 168, 70, 22, 0, 0, 7); g.fill()  // bigode
+    } else {
+      g.fillRect(70, 84, 40, 9); g.fillRect(146, 84, 40, 9)
+    }
+  })
+}
+// Sombra macia no chão embaixo de cada personagem (deixa tudo "assentado" na cena)
+const texSombra = texCanvas(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w) })
+const matSombra = new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false }); matSombra.userData.fixo = true
+const geoSombra = new THREE.PlaneGeometry(1.7, 1.7); geoCompartilhada.add(geoSombra)
+function personagem({ camisa, calca, pele = "#f1c27d", cabelo = 0x2b1a10, tipo = "reu" }) {
+  const g = new THREE.Group()
+  const sombra = new THREE.Mesh(geoSombra, matSombra); sombra.rotation.x = -Math.PI / 2; sombra.position.y = .03; g.add(sombra)
+  const mPele = mat(pele), mCam = mat(camisa), mCal = mat(calca)
+  const tronco = caixa(1, 1.1, .6, mCam, .22); tronco.position.y = 1.65; g.add(tronco)
+  const mRosto = new THREE.MeshStandardMaterial({ map: rosto(pele, tipo), roughness: .8 })
+  const cabeca = new THREE.Mesh(caixaRedonda(.92, .92, .9, .26), [mPele, mPele, mPele, mPele, mRosto, mPele])
+  cabeca.castShadow = true; cabeca.position.y = 2.7; g.add(cabeca)
+  const boca = caixa(.24, .07, .03, new THREE.MeshBasicMaterial({ color: 0x3a0d0d }), .03); boca.position.set(0, -.22, .46); cabeca.add(boca)
+  // Olhos com brilho (ficam bem mais vivos que os desenhados)
+  for (const x of [-.19, .19]) {
+    const olho = new THREE.Mesh(new THREE.SphereGeometry(.075, 16, 12), new THREE.MeshStandardMaterial({ color: 0x1b1410, roughness: .2 })); olho.position.set(x, .02, .44); olho.scale.z = .5; cabeca.add(olho)
+    const brilho = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); brilho.position.set(x + .025, .05, .48); cabeca.add(brilho)
+  }
+  // Bochechas rosadas
+  for (const x of [-.3, .3]) { const b = new THREE.Mesh(new THREE.CircleGeometry(.07, 16), new THREE.MeshBasicMaterial({ color: 0xff8f8f, transparent: true, opacity: .45 })); b.position.set(x, -.12, .456); cabeca.add(b) }
+  if (tipo === "reu") { const c = caixa(.96, .3, .94, mat(cabelo), .14); c.position.y = .42; cabeca.add(c); const f = caixa(.96, .16, .2, mat(cabelo), .07); f.position.set(0, .3, .38); cabeca.add(f) }
+  const braco = (lado) => { const piv = new THREE.Group(); piv.position.set(.72 * lado, 2.12, 0); const b = caixa(.4, 1, .4, mCam, .18); b.position.y = -.45; piv.add(b); const m = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), mPele); m.castShadow = true; m.position.y = -1.02; piv.add(m); g.add(piv); return piv }
+  const perna = (lado) => { const piv = new THREE.Group(); piv.position.set(.26 * lado, 1.1, 0); const p = caixa(.44, 1, .46, mCal, .16); p.position.y = -.5; piv.add(p); const s = caixa(.48, .22, .62, mat(0x2a1a12), .1); s.position.set(0, -1, .07); piv.add(s); g.add(piv); return piv }
+  const p = { cores: { camisa, pele, cabelo }, g, cabeca, boca, bracoE: braco(-1), bracoD: braco(1), pernaE: perna(-1), pernaD: perna(1), tronco }
+  return p
+}
+
+// Juiz: toga preta, peruca branca e martelo
+const juiz = personagem({ camisa: 0x15151a, calca: 0x15151a, tipo: "juiz" })
+const branco = mat(0xf2efe6, { roughness: .9 })
+for (const [x, y, z, s] of [[-.5, .12, -.02, .3], [.5, .12, -.02, .3], [-.52, -.18, -.02, .28], [.52, -.18, -.02, .28], [-.5, -.46, -.08, .25], [.5, -.46, -.08, .25], [0, .5, -.04, .44], [-.32, .44, -.02, .32], [.32, .44, -.02, .32], [0, .22, -.38, .4]]) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), branco); b.position.set(x, y, z); b.castShadow = true; juiz.cabeca.add(b)
+}
+const oculos = new THREE.Group(); oculos.position.set(0, .03, .47); juiz.cabeca.add(oculos)
+for (const x of [-.17, .17]) { const lente = new THREE.Mesh(new THREE.TorusGeometry(.1, .018, 6, 18), mat(0xc9a227, { metalness: .8, roughness: .3 })); lente.position.x = x; oculos.add(lente) }
+const ponte = caixa(.12, .02, .02, mat(0xc9a227, { metalness: .8 })); oculos.add(ponte)
+const gola = caixa(.5, .3, .1, branco); gola.position.set(0, 2.1, .29); juiz.g.add(gola)
+const martelo = new THREE.Group()
+const cabo = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .9, 10), madeiraEsc); cabo.rotation.x = Math.PI / 2; cabo.position.z = .45; martelo.add(cabo)
+const cabMart = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .5, 16), madeira); cabMart.rotation.z = Math.PI / 2; cabMart.position.z = .9; martelo.add(cabMart)
+martelo.position.set(0, -1.1, 0); juiz.bracoD.add(martelo)
+juiz.g.position.set(0, .95, -3.2); juiz.g.scale.setScalar(1.08); scene.add(juiz.g)
+
+// Réu e advogado
+const CORES = [0xe63946, 0x2a9d8f, 0xf4a261, 0x6a4c93, 0x1d70b8, 0xff70a6, 0x70d6ff, 0x8ac926, 0xffca3a]
+const PELES = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"]
+let reu = null, adv = null, nomeAtual = ""
+function etiqueta(p, texto, cor = "#f4c542") {
+  if (p.tag) descartar(p.tag)
+  const tex = texCanvas(384, 96, (g, w, hh) => {
+    g.font = "900 46px Trebuchet MS, sans-serif"; const tw = Math.min(w - 8, g.measureText(texto).width + 44)
+    g.fillStyle = "rgba(20,12,8,.85)"; g.beginPath(); g.roundRect ? g.roundRect((w - tw) / 2, 10, tw, 76, 38) : g.rect((w - tw) / 2, 10, tw, 76); g.fill()
+    g.strokeStyle = cor; g.lineWidth = 5; g.stroke(); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(texto, w / 2, 50, w - 30)
+  })
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }))
+  s.scale.set(1.5, .375, 1); s.position.y = 3.75; s.renderOrder = 10; p.g.add(s); p.tag = s
+}
+// Cada pessoa do chat ganha um visual único, sempre o mesmo pro mesmo nome
+const CABELOS = [0x2b1a10, 0x111111, 0x8b5a2b, 0xd4a017, 0xb5473a, 0xff70a6, 0x70d6ff, 0x9b5de5, 0xeeeeee]
+const CALCAS = [0x264653, 0x1b1b1b, 0x3d405b, 0x5c4033, 0x2a6fdb, 0x6b705c, 0xe9c46a]
+function pessoaAleatoria(nome = Math.random().toString(36)) {
+  const rnd = semente(nome), pick = (a) => a[Math.floor(rnd() * a.length)], chance = (x) => rnd() < x
+  const cabelo = pick(CABELOS), camisa = pick(CORES)
+  const p = personagem({ camisa, calca: pick(CALCAS), pele: pick(PELES), cabelo })
+  const mCab = mat(cabelo), add = (pai, m, x, y, z) => { m.position.set(x, y, z); pai.add(m); return m }
+  // Corpo: mais alto/baixo, mais largo/magro
+  const alt = .86 + rnd() * .24, larg = .88 + rnd() * .26; p.g.scale.set(larg, alt, larg)
+  // Cabelo (o personagem já vem com um topo; aqui variamos o estilo)
+  const estilo = Math.floor(rnd() * 6)
+  if (estilo === 1) { add(p.cabeca, caixa(.98, .8, .3, mCab, .14), 0, -.05, -.38) }                                   // cabelo comprido
+  else if (estilo === 2) { add(p.cabeca, new THREE.Mesh(new THREE.SphereGeometry(.22, 14, 10), mCab), 0, .5, -.3) }      // coque
+  else if (estilo === 3) { for (let i = 0; i < 5; i++) add(p.cabeca, caixa(.14, .3, .14, mCab, .05), 0, .62, -.3 + i * .15) } // moicano
+  else if (estilo === 4) { add(p.cabeca, caixa(.3, .5, .2, mCab, .09), 0, .05, -.5).rotation.x = .3 }                     // rabo de cavalo
+  else if (estilo === 5) { for (let i = 0; i < 9; i++) add(p.cabeca, new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), mCab), Math.cos(i * .7) * .38, .45 + Math.sin(i * 1.3) * .08, Math.sin(i * .7) * .38) } // black power
+  // Chapéu / acessório de cabeça
+  const chapeu = Math.floor(rnd() * 8)
+  const corCh = mat(pick([0xd62f2f, 0x1d3c6e, 0x111111, 0xf4c542, 0x2a9d8f, 0xffffff]))
+  if (chapeu === 1) { add(p.cabeca, caixa(1, .25, 1, corCh, .1), 0, .55, 0); add(p.cabeca, caixa(.9, .06, .5, corCh, .03), 0, .45, .55) }        // boné
+  else if (chapeu === 2) { add(p.cabeca, new THREE.Mesh(new THREE.SphereGeometry(.52, 16, 10, 0, 6.3, 0, 1.4), corCh), 0, .3, 0); add(p.cabeca, new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), mat(0xffffff)), 0, .82, 0) } // gorro
+  else if (chapeu === 3) { add(p.cabeca, new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .05, 24), mat(0x8b5a2b)), 0, .5, 0); add(p.cabeca, new THREE.Mesh(new THREE.CylinderGeometry(.36, .42, .4, 20), mat(0x8b5a2b)), 0, .7, 0) } // chapéu de caubói
+  else if (chapeu === 4) { const c = add(p.cabeca, new THREE.Mesh(new THREE.CylinderGeometry(.35, .3, .3, 5, 1, true), mat(0xf4c542, { metalness: .8, roughness: .25, side: THREE.DoubleSide })), 0, .65, 0) }          // coroa
+  else if (chapeu === 5) { add(p.cabeca, new THREE.Mesh(new THREE.TorusGeometry(.5, .05, 8, 24, Math.PI), corCh), 0, .1, 0); for (const x of [-.5, .5]) add(p.cabeca, caixa(.14, .28, .28, corCh, .06), x, 0, 0) } // fone de ouvido
+  // Óculos
+  const ocu = Math.floor(rnd() * 5)
+  if (ocu === 1) { for (const x of [-.19, .19]) add(p.cabeca, caixa(.26, .16, .04, mat(0x111111, { roughness: .2 }), .04), x, .03, .47); add(p.cabeca, caixa(.14, .03, .03, mat(0x111111), 0), 0, .06, .47) } // óculos escuros
+  else if (ocu === 2) { for (const x of [-.19, .19]) add(p.cabeca, new THREE.Mesh(new THREE.TorusGeometry(.1, .02, 6, 16), mat(0x333333)), x, .02, .47) } // óculos de grau
+  // Roupa: listra, mochila, bolsa, celular na mão
+  if (chance(.35)) add(p.tronco, caixa(1.02, .16, .62, mat(pick([0xffffff, 0x111111, 0xf4c542])), .06), 0, .05, 0)
+  const extra = Math.floor(rnd() * 5)
+  if (extra === 1) add(p.g, caixa(.7, .8, .3, mat(pick([0x6a4c93, 0x264653, 0xd62f2f])), .12), 0, 1.7, -.45)                              // mochila
+  else if (extra === 2) add(p.bracoE, caixa(.4, .35, .14, mat(pick([0xff70a6, 0x8b5a2b, 0x111111])), .06), 0, -1.15, .18)                    // bolsa
+  else if (extra === 3) add(p.bracoD, caixa(.14, .26, .03, mat(0x111111), .02), 0, -1.08, .2)                                               // celular
+  else if (extra === 4) { const cach = add(p.g, caixa(.6, .25, .14, mat(pick([0xd62f2f, 0x2a9d8f, 0xf4a261])), .08), 0, 2.2, .3); cach.rotation.z = .1 } // cachecol
+  return p
+}
+function novoReu() {
+  if (reu) descartar(reu.g)
+  reu = pessoaAleatoria(nomeAtual); reu.g.position.set(.9, 0, 3.6); scene.add(reu.g)
+  return reu
+}
+
+// ── Fila de verdade, em pé no tapete, atrás do réu ──
+const filaVis = []          // { id, nome, p, alvo }
+const reservados = new Map() // id → pessoa que saiu da fila e vai ser julgada
+function vagaDaFila(i) { return new THREE.Vector3(.9 + (i % 2 ? .15 : -.15), 0, 3.6 + i * 1.5) }
+function sincronizarFila(lista) {
+  const ids = lista.slice(0, 6).map((c) => c.id)
+  for (let i = filaVis.length - 1; i >= 0; i--) {
+    const f = filaVis[i]
+    if (!ids.includes(f.id)) { filaVis.splice(i, 1); reservados.set(f.id, f); setTimeout(() => { if (reservados.get(f.id) === f) { reservados.delete(f.id); descartar(f.p.g); reposicionarFila() } }, 60000) }
+  }
+  lista.slice(0, 6).forEach((c, i) => {
+    let f = filaVis.find((x) => x.id === c.id)
+    if (!f) { const p = pessoaAleatoria(c.nome); p.g.position.set(.9, 0, 3.6 + Math.max(lista.length, 6) * 1.5 + 2); p.fase = Math.random() * 6; p.gesto = 0; p.proxGesto = 0; scene.add(p.g); etiqueta(p, c.nome, c.prioridade ? "#ff70a6" : "#f4c542"); f = { id: c.id, nome: c.nome, p }; filaVis.push(f) }
+  })
+  filaVis.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+  reposicionarFila()
+}
+// Quem já foi chamado (reservado) continua sendo o primeiro da fila até chegar a vez
+function reposicionarFila() { [...reservados.values(), ...filaVis].forEach((f, i) => { f.alvo = vagaDaFila(i) }) }
+function pegarDaFila(id) {
+  const i = filaVis.findIndex((f) => f.id === id)
+  const f = i >= 0 ? filaVis.splice(i, 1)[0] : reservados.get(id)
+  reservados.delete(id)
+  if (f) { descartar(f.p.tag); f.p.tag = null }
+  reposicionarFila()
+  return f?.p || null
+}
+function novoAdv() {
+  if (adv) descartar(adv.g)
+  adv = personagem({ camisa: 0x2d3142, calca: 0x2d3142, pele: PELES[Math.random() * PELES.length | 0], cabelo: 0x111111 })
+  const gravata = caixa(.14, .6, .05, mat(0xd62f2f)); gravata.position.set(0, 1.85, .29); adv.g.add(gravata)
+  const pasta = caixa(.6, .45, .16, mat(0x5a3a1a)); pasta.position.set(0, -1.3, 0); adv.bracoD.add(pasta)
+  adv.g.position.set(8, 0, 1.6); adv.g.rotation.y = -Math.PI / 2; scene.add(adv.g)
+  return adv
+}
+
+// Plateia nos bancos (só enfeite)
+const plateia = []
+for (const lado of [-1, 1]) {
+  const banco = caixa(2.6, .5, 4, madeiraEsc); banco.position.set(4.1 * lado, .45, 1); scene.add(banco)
+  for (let i = 0; i < 3; i++) {
+    const p = personagem({ camisa: CORES[(i * 3 + (lado > 0 ? 1 : 4)) % CORES.length], calca: 0x333344, pele: PELES[(i + 2) % PELES.length] })
+    p.g.scale.setScalar(.8); p.g.position.set(4.1 * lado, .25, -.4 + i * 1.3); p.g.rotation.y = lado > 0 ? -Math.PI / 2.4 : Math.PI / 2.4
+    p.fase = Math.random() * 6; scene.add(p.g); plateia.push(p)
+  }
+}
+
+// Luzes
+scene.add(new THREE.HemisphereLight(0xffe2b8, 0x2a1a10, .65))
+const sol = new THREE.DirectionalLight(0xffe0b0, .9); sol.position.set(3, 9, 6); sol.castShadow = true
+sol.shadow.mapSize.set(1024, 1024); Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); scene.add(sol)
+const recorte = new THREE.DirectionalLight(0x8fb4ff, .55); recorte.position.set(-2, 5, -6); scene.add(recorte)
+const foco = new THREE.SpotLight(0xfff1c9, 1.3, 16, .45, .5); foco.position.set(0, 8, 2); foco.target = juiz.g; scene.add(foco)
+const disco = [0xff3b6b, 0x3bc9ff, 0xffe53b, 0x7dff3b].map((c, i) => { const l = new THREE.PointLight(c, 0, 12); l.position.set(Math.cos(i * 1.57) * 4, 5, Math.sin(i * 1.57) * 2); scene.add(l); return l })
+
+// "Zzz" do juiz cochilando quando a fila está vazia
+const zzz = new THREE.Sprite(new THREE.SpriteMaterial({ map: texCanvas(256, 128, (g) => { g.font = "900 90px Trebuchet MS, sans-serif"; g.fillStyle = "#fff"; g.strokeStyle = "#1b1410"; g.lineWidth = 10; g.strokeText("Zzz", 20, 100); g.fillText("Zzz", 20, 100) }), transparent: true, depthTest: false }))
+zzz.scale.set(1.2, .6, 1); zzz.position.set(.7, 5.1, -3.2); zzz.visible = false; scene.add(zzz)
+
+// ── Castigos ──
+let jaula = null, cone = null, vassoura = null
+function criarJaula() {
+  const g = new THREE.Group(), ferro = mat(0x555a60, { metalness: .8, roughness: .35 })
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const b = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 3.4, 8), ferro); b.position.set(Math.cos(a) * .95, 1.7, Math.sin(a) * .95); b.castShadow = true; g.add(b) }
+  for (const y of [.05, 3.4]) { const aro = new THREE.Mesh(new THREE.TorusGeometry(.95, .06, 8, 32), ferro); aro.rotation.x = Math.PI / 2; aro.position.y = y; g.add(aro) }
+  const topo = new THREE.Mesh(new THREE.ConeGeometry(1.05, .5, 24), ferro); topo.position.y = 3.65; g.add(topo)
+  return g
+}
+const giroflex = new THREE.PointLight(0xff2020, 0, 10); giroflex.position.set(0, 6, 2); scene.add(giroflex)
+function somSirene(seg = 2.5) {
+  try { const a = audioCtx(), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = "sawtooth"
+    for (let i = 0; i < seg * 2; i++) { o.frequency.setValueAtTime(600, t + i * .5); o.frequency.linearRampToValueAtTime(900, t + i * .5 + .25); o.frequency.linearRampToValueAtTime(600, t + i * .5 + .5) }
+    g.gain.value = .05; o.connect(g).connect(a.destination); o.start(t); o.stop(t + seg) } catch {}
+}
+function animar(ms, cada) { return new Promise((r) => { const ini = performance.now(); const passo = () => { const f = Math.min(1, (performance.now() - ini) / ms); cada(f); f < 1 ? requestAnimationFrame(passo) : r() }; passo() }) }
+async function aplicarCastigo(tipo, r) {
+  if (tipo === "jaula") {
+    jaula = criarJaula(); jaula.position.set(r.g.position.x, 9, r.g.position.z); scene.add(jaula)
+    somSirene(3); anim.giroflex = 3.2; anim.reacao = { tipo: "ooh", ate: relogio.getElapsedTime() + 2.5 }
+    await animar(550, (f) => { jaula.position.y = 9 * (1 - f * f) }); somMartelo(); anim.tremor = 1
+    r.bracoE.rotation.z = -.4; r.bracoD.rotation.z = .4
+    await dormir(2400)
+    await animar(500, (f) => { jaula.position.y = f * 9 }); descartar(jaula); jaula = null
+  } else if (tipo === "cone") {
+    cone = new THREE.Mesh(new THREE.ConeGeometry(.42, 1.1, 24), mat(0xff7a1a)); cone.castShadow = true
+    const listra = new THREE.Mesh(new THREE.CylinderGeometry(.27, .32, .16, 24), mat(0xffffff)); listra.position.y = -.05; cone.add(listra)
+    cone.position.y = .95; r.cabeca.add(cone); anim.reacao = { tipo: "vaia", ate: relogio.getElapsedTime() + 2.5 }
+    await animar(400, (f) => { cone.scale.setScalar(Math.min(1, f * 1.25)) }); await dormir(1800)
+  } else if (tipo === "vassoura") {
+    vassoura = new THREE.Group()
+    const cabo = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2, 8), mat(0xb5874a)); cabo.position.y = -.2; vassoura.add(cabo)
+    const cerda = caixa(.6, .35, .18, mat(0xe0c060), .06); cerda.position.y = -1.25; vassoura.add(cerda)
+    vassoura.position.set(0, -1, .1); vassoura.rotation.x = .3; r.bracoD.add(vassoura); r.segurando = true
+    anim.reacao = { tipo: "vaia", ate: relogio.getElapsedTime() + 2.5 }
+    await animar(2200, (f) => { r.bracoD.rotation.x = -.6 + Math.sin(f * 20) * .5; r.bracoE.rotation.x = -.6 + Math.sin(f * 20) * .5 })
+  } else if (tipo === "advertencia") {
+    anim.dedo = 2.2; r.cabeca.rotation.x = .45; await dormir(2200)
+  }
+}
+
+// Confete
+const confetes = []
+function soltarConfete(qtd = 140) {
+  for (let i = 0; i < qtd; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.12, .2), new THREE.MeshBasicMaterial({ color: CORES[i % CORES.length], side: THREE.DoubleSide }))
+    m.position.set((Math.random() - .5) * 7, 7 + Math.random() * 3, (Math.random() - .5) * 6)
+    m.userData = { v: .6 + Math.random() * 1.2, r: Math.random() * 6, vida: 6 }
+    scene.add(m); confetes.push(m)
+  }
+}
+
+// ───────────────────────── Sons (sintetizados) ─────────────────────────
+let ac = null
+const audioCtx = () => (ac ??= new (window.AudioContext || window.webkitAudioContext)())
+function somMartelo() {
+  try {
+    const a = audioCtx(), t = a.currentTime
+    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(45, t + .25)
+    g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .4)
+    const buf = a.createBuffer(1, a.sampleRate * .08, a.sampleRate), d = buf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length)
+    const n = a.createBufferSource(), gn = a.createGain(); n.buffer = buf; gn.gain.value = .6; n.connect(gn).connect(a.destination); n.start(t)
+  } catch {}
+}
+function somFesta(seg = 8) {
+  try {
+    const a = audioCtx(), t0 = a.currentTime, notas = [220, 220, 277, 330, 294, 294, 247, 330]
+    for (let i = 0; i < seg * 4; i++) {
+      const t = t0 + i * .25
+      if (i % 2 === 0) { const k = a.createOscillator(), g = a.createGain(); k.frequency.setValueAtTime(120, t); k.frequency.exponentialRampToValueAtTime(40, t + .12); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); k.connect(g).connect(a.destination); k.start(t); k.stop(t + .16) }
+      const b = a.createOscillator(), gb = a.createGain(); b.type = "square"; b.frequency.value = notas[(i >> 1) % notas.length]; gb.gain.setValueAtTime(.06, t); gb.gain.exponentialRampToValueAtTime(.001, t + .22); b.connect(gb).connect(a.destination); b.start(t); b.stop(t + .23)
+    }
+  } catch {}
+}
+
+// ───────────────────────── Fala ─────────────────────────
+let falando = null // "juiz" | "adv" | null
+let vozes = []
+const carregarVozes = () => { vozes = speechSynthesis?.getVoices?.().filter((v) => /pt[-_]BR/i.test(v.lang)) || [] }
+if ("speechSynthesis" in window) { carregarVozes(); speechSynthesis.onvoiceschanged = carregarVozes }
+
+function digitar(texto, ms) {
+  const el = $("legTxt"); const ini = performance.now()
+  return new Promise((r) => {
+    const passo = () => { const f = Math.min(1, (performance.now() - ini) / ms); el.textContent = texto.slice(0, Math.ceil(texto.length * f)); f < 1 ? requestAnimationFrame(passo) : r() }
+    passo()
+  })
+}
+
+// Vozes do navegador (reserva quando a voz Kokoro do PC não veio)
+const MASC = /daniel|antonio|antônio|ricardo|felipe|fabio|fábio|humberto|julio|júlio|donato|thalita-no|male|masculin/i
+const FEM = /francisca|maria|luciana|vit[oó]ria|camila|thalita|leila|female|feminin|google português/i
+const vozDe = (quem, n = 0) => {
+  const m = vozes.filter((v) => MASC.test(v.name)), f = vozes.filter((v) => FEM.test(v.name) && !MASC.test(v.name))
+  if (quem === "juiz") return m[0] || vozes.find((v) => !FEM.test(v.name)) || vozes[0]
+  if (quem === "adv") return f[0] || vozes[1] || vozes[0]
+  const todas = [...m, ...f]; return todas.length ? todas[n % todas.length] : vozes[0]
+}
+const TOM = { juiz: { pitch: .55, rate: 1.02 }, adv: { pitch: 1.2, rate: 1.1 } }
+async function falar(quem, texto, urlAudio, rotulo, n = 0) {
+  $("quem").textContent = rotulo || (quem === "adv" ? "ADVOGADO" : "JUIZ MARRETA")
+  $("quem").className = "quem" + (quem !== "juiz" ? " adv" : "")
+  $("legenda").classList.add("on"); falando = quem
+  const estimado = Math.max(2500, texto.length * 62)
+  let fim
+  if (urlAudio) {
+    fim = new Promise((r) => {
+      const a = new Audio(urlAudio)
+      a.onloadedmetadata = () => digitar(texto, (a.duration || estimado / 1000) * 1000 * .92)
+      a.onended = r; a.onerror = () => { digitar(texto, estimado); setTimeout(r, estimado) }
+      a.play().catch(() => { digitar(texto, estimado); setTimeout(r, estimado) })
+    })
+  } else if ("speechSynthesis" in window && somLigado) {
+    digitar(texto, estimado)
+    fim = new Promise((r) => {
+      const u = new SpeechSynthesisUtterance(texto); u.lang = "pt-BR"
+      const v = vozDe(quem, n); if (v) u.voice = v
+      const tom = TOM[quem] || { pitch: .8 + (n % 5) * .15, rate: 1.05 + (n % 3) * .05 }
+      u.pitch = tom.pitch; u.rate = tom.rate
+      const seg = setTimeout(r, estimado + 6000); u.onend = () => { clearTimeout(seg); r() }; u.onerror = u.onend
+      speechSynthesis.cancel(); speechSynthesis.speak(u)
+    })
+  } else { fim = Promise.all([digitar(texto, estimado), dormir(estimado + 400)]) }
+  await fim
+  falando = null; await dormir(350); $("legenda").classList.remove("on")
+}
+
+// ───────────────────────── Animações ─────────────────────────
+const anim = { martelada: 0, tremor: 0, danca: 0, juizPe: 0 }
+function andar(p, deX, paraX, ms, z) {
+  return new Promise((r) => {
+    const ini = performance.now()
+    p.g.rotation.y = paraX < deX ? -Math.PI / 2 : Math.PI / 2
+    const passo = () => {
+      const f = Math.min(1, (performance.now() - ini) / ms)
+      p.g.position.x = deX + (paraX - deX) * f; if (z != null) p.g.position.z = z
+      const s = Math.sin(f * ms / 90) * .6
+      p.pernaE.rotation.x = s; p.pernaD.rotation.x = -s; p.bracoE.rotation.x = -s * .8; p.bracoD.rotation.x = s * .8
+      if (f < 1) requestAnimationFrame(passo)
+      else { p.pernaE.rotation.x = p.pernaD.rotation.x = p.bracoE.rotation.x = p.bracoD.rotation.x = 0; r() }
+    }
+    passo()
+  })
+}
+function andarPara(p, x, z, ms) {
+  return new Promise((r) => {
+    const ini = performance.now(), x0 = p.g.position.x, z0 = p.g.position.z
+    p.g.rotation.y = Math.atan2(x - x0, z - z0); p.andando = true
+    const passo = () => {
+      const f = Math.min(1, (performance.now() - ini) / ms)
+      p.g.position.x = x0 + (x - x0) * f; p.g.position.z = z0 + (z - z0) * f
+      const s = Math.sin(f * ms / 90) * .6
+      p.pernaE.rotation.x = s; p.pernaD.rotation.x = -s
+      if (!p.segurando) { p.bracoE.rotation.x = -s * .8; p.bracoD.rotation.x = s * .8 }
+      if (f < 1) requestAnimationFrame(passo)
+      else { p.pernaE.rotation.x = p.pernaD.rotation.x = 0; if (!p.segurando) p.bracoE.rotation.x = p.bracoD.rotation.x = 0; p.andando = false; r() }
+    }
+    passo()
+  })
+}
+const angPerto = (de, para) => de + Math.atan2(Math.sin(para - de), Math.cos(para - de))
+function virarPara(p, ang, ms = 300) {
+  ang = angPerto(p.g.rotation.y, ang)
+  return new Promise((r) => { const de = p.g.rotation.y, ini = performance.now(); const passo = () => { const f = Math.min(1, (performance.now() - ini) / ms); p.g.rotation.y = de + (ang - de) * f; f < 1 ? requestAnimationFrame(passo) : r() }; passo() })
+}
+async function martelar() {
+  anim.martelada = 1
+  await dormir(260); somMartelo(); anim.tremor = 1
+  hud.classList.remove("tremer"); void hud.offsetWidth; hud.classList.add("tremer")
+}
+async function pular(p, vezes = 3) {
+  for (let i = 0; i < vezes; i++) {
+    const ini = performance.now()
+    await new Promise((r) => { const passo = () => { const f = Math.min(1, (performance.now() - ini) / 380); p.g.position.y = Math.sin(f * Math.PI) * .8; p.bracoE.rotation.z = p.bracoD.rotation.z = 0; p.bracoE.rotation.x = p.bracoD.rotation.x = -2.6 * Math.sin(f * Math.PI); f < 1 ? requestAnimationFrame(passo) : r() }; passo() })
+  }
+  p.bracoE.rotation.x = p.bracoD.rotation.x = 0
+}
+
+const relogio = new THREE.Clock()
+function quadro() {
+  const t = relogio.getElapsedTime()
+  // Juiz: respira, olha em volta e mexe a boca quando fala
+  const dancando = anim.danca > 0
+  juiz.g.position.y = .95 + Math.sin(t * 1.6) * .03 + anim.juizPe * 1.0 + (dancando ? Math.abs(Math.sin(t * 8)) * .35 : 0)
+  juiz.cabeca.rotation.y = dancando ? Math.sin(t * 8) * .5 : Math.sin(t * .7) * .18
+  juiz.g.rotation.y = dancando ? Math.sin(t * 4) * .6 : 0
+  // Gestos do juiz enquanto fala (braço esquerdo; o direito segura o martelo)
+  const GESTOS = [[-1.5, -.2], [-.4, -1.3], [-2.2, .6], [-.9, -.2], [-1.9, -.5]]
+  if (falando === "juiz" && t > (anim.proxGestoJuiz || 0)) { anim.gestoJuiz = (Math.random() * GESTOS.length) | 0; anim.proxGestoJuiz = t + .8 + Math.random() * .8 }
+  let alvoX = 0, alvoZ = 0
+  if (dancando) { alvoX = 0; alvoZ = -2.4 + Math.sin(t * 8) * .5 }
+  else if (anim.dedo > 0) { anim.dedo -= .016; alvoX = -1.7; alvoZ = Math.sin(t * 16) * .35 }
+  else if (falando === "juiz") { [alvoX, alvoZ] = GESTOS[anim.gestoJuiz || 0]; alvoX += Math.sin(t * 6) * .12 }
+  juiz.bracoE.rotation.x += (alvoX - juiz.bracoE.rotation.x) * .15; juiz.bracoE.rotation.z += (alvoZ - juiz.bracoE.rotation.z) * .15
+  juiz.g.rotation.x = falando === "juiz" ? Math.sin(t * 3) * .04 + .05 : 0
+  if (falando === "juiz") juiz.cabeca.rotation.x = Math.sin(t * 7) * .08
+  if (anim.martelada > 0) {
+    anim.martelada = Math.max(0, anim.martelada - .045)
+    const f = 1 - anim.martelada
+    // sobe o martelo, bate na mesa, volta pra posição de descanso
+    juiz.bracoD.rotation.x = f < .45 ? -1.1 - 1.6 * (f / .45)
+      : f < .57 ? -2.7 + 2.2 * ((f - .45) / .12)
+      : -.5 - .6 * ((f - .57) / .43)
+  } else juiz.bracoD.rotation.x = dancando ? -2.4 + Math.cos(t * 8) * .5 : -1.1 + Math.sin(t * 1.3) * .05
+  juiz.boca.scale.y = falando === "juiz" ? 1 + Math.abs(Math.sin(t * 17)) * 4 : 1
+  if (adv) adv.boca.scale.y = falando === "adv" ? 1 + Math.abs(Math.sin(t * 19)) * 4 : 1
+  if (reu) reu.boca.scale.y = falando === "reu" ? 1 + Math.abs(Math.sin(t * 18)) * 4 : 1
+  // Réu e advogado gesticulam quando falam
+  if (reu && !reu.andando && !reu.segurando && falando === "reu") { reu.bracoE.rotation.z = -.5 - Math.abs(Math.sin(t * 4)) * .5; reu.bracoD.rotation.z = .5 + Math.abs(Math.sin(t * 4 + 1)) * .5; reu.bracoE.rotation.x = -.6; reu.bracoD.rotation.x = -.6 + Math.sin(t * 5) * .4; reu.cabeca.rotation.z = Math.sin(t * 3) * .12 }
+  else if (reu && !reu.andando && !reu.segurando && !jaula) { reu.bracoE.rotation.z *= .85; reu.bracoD.rotation.z *= .85; reu.cabeca.rotation.z *= .85 }
+  if (adv && !adv.andando && falando === "adv") { adv.bracoE.rotation.x = -1.6 + Math.sin(t * 5) * .5; adv.bracoE.rotation.z = -.3; adv.cabeca.rotation.y = Math.sin(t * 2) * .3 }
+  else if (adv && !adv.andando) { adv.bracoE.rotation.x *= .85; adv.bracoE.rotation.z *= .85 }
+  // Plateia: balança, vira a cabeça, bate palma e reage aos vereditos
+  const reacao = anim.reacao && t < anim.reacao.ate ? anim.reacao.tipo : null
+  for (const p of plateia) {
+    const f = t + p.fase
+    let y = .25 + Math.sin(f * 2) * .02, bx = 0, bz = 0, cab = Math.sin(f * .5) * .4
+    if (dancando || reacao === "festa") { y = .25 + Math.abs(Math.sin(f * 8)) * .5; bx = -2.7; bz = Math.sin(f * 8) * .3 }
+    else if (reacao === "vaia") { bx = -.3; cab = Math.sin(f * 14) * .45 }
+    else if (reacao === "ooh") { bx = -2.5; bz = .5 }
+    else if (falando && Math.sin(f * .7) > .6) { bx = -1.2; bz = .55 + Math.sin(f * 18) * .25 } // palminhas
+    p.g.position.y = y; p.cabeca.rotation.y = cab
+    p.bracoE.rotation.x += (bx - p.bracoE.rotation.x) * .2; p.bracoD.rotation.x += (bx - p.bracoD.rotation.x) * .2
+    p.bracoE.rotation.z += (-bz - p.bracoE.rotation.z) * .2; p.bracoD.rotation.z += (bz - p.bracoD.rotation.z) * .2
+  }
+  // Fila: anda até a vaga e, parada, mexe no celular, acena, olha em volta
+  const naFila = [...reservados.values(), ...filaVis]
+  for (const f of naFila) {
+    const p = f.p
+    // Quem precisa passar na frente de outros (furou a fila) vai pelo corredor de fora da corda
+    let ax = f.alvo.x, az = f.alvo.z
+    const passando = p.g.position.z - f.alvo.z > 1.6
+    if (passando) { ax = 2.8; if (Math.abs(p.g.position.x - 2.8) > .2) az = p.g.position.z }
+    else if (p.g.position.x > 2 && Math.abs(p.g.position.z - f.alvo.z) > .1) { ax = 2.8 }
+    const dx = ax - p.g.position.x, dz = az - p.g.position.z, dist = Math.hypot(dx, dz)
+    // Não atravessa ninguém: se tem alguém colado na frente, espera
+    const bloqueado = dist > .03 && naFila.some((o) => o !== f && Math.hypot(o.p.g.position.x - (p.g.position.x + dx / dist * .6), o.p.g.position.z - (p.g.position.z + dz / dist * .6)) < .55)
+    p.travado = bloqueado ? (p.travado || 0) + 1 : 0
+    if (dist > .03 && (!bloqueado || p.travado > 120)) { // destrava depois de ~2 s pra nunca empacar
+      const v = Math.min(dist, .045); p.g.position.x += dx / dist * v; p.g.position.z += dz / dist * v
+      p.g.rotation.y += (angPerto(p.g.rotation.y, Math.atan2(dx, dz)) - p.g.rotation.y) * .25; const s = Math.sin(t * 11 + p.fase) * .6
+      p.pernaE.rotation.x = s; p.pernaD.rotation.x = -s; p.bracoE.rotation.x = -s * .8; p.bracoD.rotation.x = s * .8
+    } else {
+      p.g.rotation.y += (angPerto(p.g.rotation.y, Math.PI) - p.g.rotation.y) * .1; p.pernaE.rotation.x *= .8; p.pernaD.rotation.x *= .8
+      if (t > p.proxGesto) { p.gesto = (Math.random() * 5) | 0; p.proxGesto = t + 2.5 + Math.random() * 3 }
+      const g = reacao === "festa" ? 5 : p.gesto
+      let bdx = 0, bez = 0, bdz = 0, cx = 0, cy = Math.sin(t * .6 + p.fase) * .25, y = 0
+      if (g === 1) { bdx = -1.9; cx = .35 }                         // olhando o celular
+      else if (g === 2) { bez = -2.7 + Math.sin(t * 9) * .35 }      // acenando pra câmera
+      else if (g === 3) { cy = Math.sin(t * 2.5 + p.fase) * .9 }    // olhando em volta
+      else if (g === 4) { y = Math.abs(Math.sin(t * 6 + p.fase)) * .08 } // impaciente
+      else if (g === 5) { bdx = -2.7; y = Math.abs(Math.sin(t * 8 + p.fase)) * .4 }
+      p.g.position.y = y; p.cabeca.rotation.x += (cx - p.cabeca.rotation.x) * .15; p.cabeca.rotation.y = cy
+      p.bracoD.rotation.x += (bdx - p.bracoD.rotation.x) * .15; p.bracoE.rotation.z += (bez - p.bracoE.rotation.z) * .15; p.bracoE.rotation.x += ((g === 5 ? -2.7 : 0) - p.bracoE.rotation.x) * .15
+    }
+  }
+  // Giroflex da jaula e relógio
+  if (anim.giroflex > 0) { anim.giroflex -= .016; giroflex.intensity = Math.sin(t * 20) > 0 ? 3 : 0 } else giroflex.intensity = 0
+  ponteiro.rotation.z = -t * .5
+  // Luzes de festa
+  const festa = dancando ? 1 : 0
+  disco.forEach((l, i) => { l.intensity = festa * (1.6 + Math.sin(t * 10 + i * 1.6) * 1.2); l.position.x = Math.cos(t * 2 + i * 1.57) * 4 })
+  // Câmera: leve respiração + tremida na martelada
+  anim.tremor = Math.max(0, anim.tremor - .06)
+  // Sem ninguém na fila: a câmera passeia devagar pelo tribunal e o juiz cochila
+  if (anim.ocioso) { const a = t * .12; camPosDest.set(Math.sin(a) * 9, 6 + Math.sin(t * .2), 6 + Math.cos(a) * 12); camAlvoDest.set(0, 2.6, -1) }
+  zzz.visible = anim.ocioso; if (anim.ocioso) { zzz.position.y = 5.1 + (t % 2) * .5; zzz.material.opacity = 1 - (t % 2) / 2; juiz.cabeca.rotation.x = .35 + Math.sin(t * 1.5) * .05 }
+  camPos.lerp(camPosDest, .06); camAlvo.lerp(camAlvoDest, .08)
+  camera.position.set(camPos.x + Math.sin(t * .4) * .08 + (Math.random() - .5) * anim.tremor * .25, camPos.y + Math.sin(t * .5) * .04 + (Math.random() - .5) * anim.tremor * .2, camPos.z)
+  camera.lookAt(camAlvo)
+  poeira.rotation.y = t * .02; poeira.position.y = Math.sin(t * .3) * .1
+  lustre.rotation.y = Math.sin(t * .4) * .05
+  // Confete
+  for (let i = confetes.length - 1; i >= 0; i--) {
+    const c = confetes[i], u = c.userData; u.vida -= .016
+    c.position.y -= u.v * .03; c.position.x += Math.sin(t * 3 + u.r) * .01; c.rotation.x += .1; c.rotation.y += .07
+    if (u.vida <= 0 || c.position.y < 0) { scene.remove(c); c.geometry.dispose(); c.material.dispose(); confetes.splice(i, 1) }
+  }
+  renderer.render(scene, camera)
+  requestAnimationFrame(quadro)
+}
+quadro()
+
+// ───────────────────────── HUD ─────────────────────────
+function atualizarEstado(e) {
+  sincronizarFila(e.fila)
+  $("nFila").textContent = e.tamanhoFila; $("nJulg").textContent = e.julgados
+  $("nCurt").textContent = e.curtidas; $("nMeta").textContent = e.proximaMeta
+  const passo = e.proximaMeta - (e.metaPasso || 1000)
+  $("barra").style.width = Math.max(0, Math.min(100, (e.curtidas - passo) / (e.proximaMeta - passo) * 100)) + "%"
+  const top = e.padrinhos[0]
+  $("padTxt").textContent = top ? `👑 Padrinho da hora: ${top.nome} · ${top.moedas} 🪙` : "👑 Padrinho da hora: seja o primeiro 🌹"
+}
+// Júri popular
+let juriAtual = { culpado: 0, inocente: 0 }, juriAberto = false
+function atualizarJuri(j) {
+  juriAtual = j
+  if (!juriAberto) return
+  const tot = j.culpado + j.inocente
+  $("jC").textContent = `CULPADO ${j.culpado}`; $("jI").textContent = `${j.inocente} INOCENTE`
+  $("jC").style.flexGrow = tot ? j.culpado / tot * 100 : 1; $("jI").style.flexGrow = tot ? j.inocente / tot * 100 : 1
+}
+function abrirJuri() { juriAberto = true; $("jRes").textContent = ""; atualizarJuri({ culpado: 0, inocente: 0 }); $("juri").classList.add("on") }
+function fecharJuri(veredito) {
+  const { culpado, inocente } = juriAtual, tot = culpado + inocente
+  juriAberto = false
+  if (tot >= 2) {
+    const povo = culpado >= inocente ? "CULPADO" : "INOCENTE"
+    $("jRes").textContent = povo === veredito ? "✅ O povo concordou com o juiz!" : "😱 O POVO DISCORDOU DO JUIZ!"
+    if (povo !== veredito) anim.reacao = { tipo: "vaia", ate: relogio.getElapsedTime() + 3 }
+  } else $("jRes").textContent = "ninguém votou… o juiz decidiu sozinho 😤"
+  setTimeout(() => $("juri").classList.remove("on"), 4500)
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+function piscarPresente(nivel) { const el = document.querySelector(`.pres[data-n="${nivel}"]`); if (el) { el.classList.remove("pisca"); void el.offsetWidth; el.classList.add("pisca") } }
+function toast(html) { const d = document.createElement("div"); d.className = "toast"; d.innerHTML = html; $("toasts").appendChild(d); setTimeout(() => d.remove(), 4200); while ($("toasts").children.length > 4) $("toasts").firstChild.remove() }
+async function faixa(tit, sub, ms = 3000) { $("faixaTit").textContent = tit; $("faixaSub").textContent = sub; $("faixa").classList.add("on"); await dormir(ms); $("faixa").classList.remove("on") }
+
+const CTAS = ["💬 Confesse seu crime no chat e seja julgado!", "🌹 Mande uma rosa e fure a fila!", "💼 5+ moedas: contrate um advogado!", "❤️ Curta a live: na meta tem RECESSO!", "➕ Siga pra ganhar sua carteirinha da OAB!"]
+let ctaI = 0; setInterval(() => { $("cta").textContent = CTAS[++ctaI % CTAS.length] }, 5000)
+
+// ───────────────────────── Ficha do réu (dados de brincadeira) ─────────────────────────
+function semente(txt) { let s = 2166136261; for (const ch of txt) { s ^= ch.charCodeAt(0); s = Math.imul(s, 16777619) } return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909)) >>> 0) / 4294967296 }
+const SIGNOS = ["Áries", "Touro", "Gêmeos", "Câncer", "Leão", "Virgem", "Libra", "Escorpião", "Sagitário", "Capricórnio", "Aquário", "Peixes"]
+const VISTO = ["na geladeira às 3h", "no grupo da família", "na fila do pão", "vendo story do ex", "no sofá desde ontem", "farmando aura", "na ranked", "no rolê errado"]
+const ANTEC = ["3 áudios de 5 min", "2 vácuos", "1 spoiler", "nenhum (suspeito)", "7 'tô chegando'", "4 figurinhas proibidas", "1 ketchup na pizza"]
+const PROFISSAO = ["NPC profissional", "estagiário do caos", "influencer de 12 seguidores", "fiscal de story", "dorminhoco CLT", "gamer do bronze", "coach de nada"]
+function preencherFicha(c) {
+  const rnd = semente(c.nome), pick = (a) => a[Math.floor(rnd() * a.length)], peri = 1 + Math.floor(rnd() * 5)
+  const dados = [
+    ["IDADE APARENTE", 16 + Math.floor(rnd() * 50) + " anos"], ["SIGNO", pick(SIGNOS)],
+    ["PROFISSÃO", pick(PROFISSAO)], ["NÍVEL DE AURA", (rnd() < .5 ? "-" : "+") + Math.floor(rnd() * 9000)],
+    ["ANTECEDENTES", pick(ANTEC)], ["VISTO POR ÚLTIMO", pick(VISTO)],
+  ]
+  $("pDados").innerHTML = dados.map(([k, v]) => `<div><b>${k}</b>${esc(v)}</div>`).join("") +
+    `<div class="peri" style="grid-column:1/-1"><b>PERICULOSIDADE</b>${Array.from({ length: 5 }, (_, i) => `<i class="${i < peri ? "on" : ""}"></i>`).join("")}</div>`
+  $("pPlaca").textContent = "#" + String(Math.floor(rnd() * 9000) + 1000)
+  const agora = new Date(); $("pData").textContent = agora.toLocaleDateString("pt-BR") + " · " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+}
+function desenharFoto(cores) {
+  const cv = $("pFoto"), g = cv.getContext("2d"), w = cv.width, hh = cv.height
+  const hex = (n) => typeof n === "string" ? n : "#" + n.toString(16).padStart(6, "0")
+  // fundo de delegacia com régua de altura
+  g.fillStyle = "#cfd6dc"; g.fillRect(0, 0, w, hh)
+  g.strokeStyle = "rgba(30,40,50,.45)"; g.fillStyle = "rgba(30,40,50,.6)"; g.font = "700 13px sans-serif"
+  for (let y = 20, n = 190; y < hh; y += 26, n -= 10) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.lineWidth = n % 50 === 0 ? 2 : 1; g.stroke(); g.fillText(n, 4, y - 4) }
+  // ombros
+  g.fillStyle = hex(cores.camisa); g.beginPath(); g.roundRect ? g.roundRect(30, 200, 160, 90, 40) : g.rect(30, 200, 160, 90); g.fill()
+  // cabeça arredondada
+  g.fillStyle = hex(cores.pele); g.beginPath(); g.roundRect ? g.roundRect(55, 70, 110, 115, 32) : g.rect(55, 70, 110, 115); g.fill()
+  g.fillStyle = hex(cores.cabelo); g.beginPath(); g.roundRect ? g.roundRect(52, 58, 116, 42, [30, 30, 10, 10]) : g.rect(52, 58, 116, 42); g.fill()
+  // olhos, sobrancelhas, boca e bochechas
+  g.fillStyle = "#1b1410"; g.beginPath(); g.arc(88, 125, 9, 0, 7); g.arc(132, 125, 9, 0, 7); g.fill()
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(91, 122, 3, 0, 7); g.arc(135, 122, 3, 0, 7); g.fill()
+  g.fillStyle = "#1b1410"; g.fillRect(76, 106, 24, 5); g.fillRect(120, 106, 24, 5)
+  g.fillStyle = "#3a0d0d"; g.fillRect(98, 160, 24, 5)
+  g.fillStyle = "rgba(255,143,143,.45)"; g.beginPath(); g.arc(75, 148, 9, 0, 7); g.arc(145, 148, 9, 0, 7); g.fill()
+  // plaquinha segurada
+  g.fillStyle = "#1b1410"; g.fillRect(60, 225, 100, 30); g.fillStyle = "#fff"; g.font = "900 16px sans-serif"; g.textAlign = "center"; g.fillText("TRIBUNAL IA", 110, 246); g.textAlign = "start"
+}
+
+// ───────────────────────── Roteiro de cada evento ─────────────────────────
+let numProcesso = 340
+async function tocarCaso(c) {
+  if (anim.ocioso) { anim.ocioso = false; juiz.cabeca.rotation.x = 0; plano("geral") }
+  $("ocioso").classList.remove("on")
+  numProcesso++
+  $("pNum").textContent = "PROCESSO Nº " + String(numProcesso).padStart(5, "0") + (c.recurso ? " · RECURSO" : "")
+  $("pReu").innerHTML = esc(c.nome) + "<br>" + (c.advogado ? '<span class="tag adv">💼 COM ADVOGADO</span>' : "") + (c.recurso ? '<span class="tag rec">📜 RECURSO</span>' : "") +
+    (c.vezes > 1 ? `<span class="tag reinc">🔁 REINCIDENTE · ${c.vezes}ª VEZ</span>` : "") + (c.prioridade && !c.advogado ? '<span class="tag vip">🌹 FUROU A FILA</span>' : "")
+  $("processo").classList.remove("mini")
+  preencherFicha(c)
+  $("pConf").textContent = "“" + c.confissao + "”"
+  $("pCrime").textContent = ""; $("carimbo").className = ""; $("carimbo").textContent = ""
+  $("processo").classList.add("on"); hud.classList.add("emCaso")
+
+  nomeAtual = c.nome
+  const daFila = pegarDaFila(c.id)
+  if (reu && reu !== daFila) descartar(reu.g)
+  const r = reu = daFila || novoReu()
+  etiqueta(r, c.nome, c.advogado ? "#9fd0ff" : "#f4c542")
+  desenharFoto(r.cores)
+  plano("fila")
+  const entradas = [andarPara(r, -.5, 1.2, 1500)]
+  if (c.advogado) { const a = novoAdv(); etiqueta(a, "ADVOGADO", "#9fd0ff"); entradas.push(dormir(300).then(() => andar(a, 8, 1.3, 1600, 1.7))) }
+  else if (adv) { descartar(adv.g); adv = null }
+  await Promise.all(entradas)
+  await virarPara(r, Math.PI, 300); if (adv) virarPara(adv, Math.PI * 1.08, 300)
+
+  let nVoz = 0; for (const ch of c.nome) nVoz += ch.charCodeAt(0)
+  // Quem fala se vira pra câmera, pra mostrar o rosto
+  const olharPara = (p, nome) => { const [cx, , cz] = PLANOS[nome][0]; return virarPara(p, Math.atan2(cx - p.g.position.x, cz - p.g.position.z), 350) }
+  plano("reu"); await olharPara(r, "reu"); abrirJuri()
+  await falar("reu", "Eu confesso: " + c.confissao, c.audioReu, "RÉU · " + c.nome.toUpperCase(), nVoz)
+  await virarPara(r, Math.PI, 350)
+  if (c.advogadoFala && adv) { plano("adv"); await olharPara(adv, "adv"); await falar("adv", c.advogadoFala, c.audioAdvogado); await virarPara(adv, Math.PI * 1.08, 350) }
+  plano("juiz"); $("processo").classList.add("mini")
+  // O crime aparece no processo enquanto o juiz fala
+  setTimeout(() => { $("pCrime").textContent = c.crime }, 700)
+  await falar("juiz", c.fala, c.audio)
+
+  plano("martelo"); await dormir(450)
+  await martelar()
+  $("carimbo").textContent = c.veredito; $("carimbo").className = c.veredito + " on"
+  $("penaTit").textContent = c.veredito === "INOCENTE" ? "VEREDITO" : "SENTENÇA · " + ({ leve: "LEVE", media: "MÉDIA", grave: "GRAVE 🚨" }[c.gravidade] || "")
+  $("penaTxt").textContent = c.veredito === "INOCENTE" ? "INOCENTE! LIBERADO 🕊️" : c.pena
+  $("pena").classList.add("on"); fecharJuri(c.veredito)
+  await dormir(500); plano("reu"); virarPara(r, Math.atan2(PLANOS.reu[0][0] - r.g.position.x, PLANOS.reu[0][2] - r.g.position.z), 350)
+  ultimas.push({ nome: c.nome, v: c.veredito }); desenharTV()
+  if (c.veredito === "INOCENTE") { anim.reacao = { tipo: "festa", ate: relogio.getElapsedTime() + 2.5 }; soltarConfete(60); await pular(r, 2) }
+  else { if (c.castigo === "jaula" || c.castigo === "advertencia") plano("geral"); await aplicarCastigo(c.castigo || "advertencia", r) }
+  await dormir(900)
+  $("pena").classList.remove("on"); $("processo").classList.remove("on"); hud.classList.remove("emCaso")
+  r.cabeca.rotation.x = 0; r.bracoE.rotation.z = r.bracoD.rotation.z = 0
+  plano("geral")
+  const saidas = [andarPara(r, c.veredito === "INOCENTE" ? 8 : -8, c.veredito === "INOCENTE" ? 1.2 : 0, 2200)]
+  if (adv) saidas.push(andarPara(adv, 8.5, 1.7, 1500))
+  await Promise.all(saidas)
+  if (cone) { descartar(cone); cone = null }
+  if (vassoura) { descartar(vassoura); vassoura = null; r.segurando = false }
+  $("processo").classList.remove("mini")
+}
+
+async function tocarEfeito(e) {
+  if (anim.ocioso) { anim.ocioso = false; juiz.cabeca.rotation.x = 0 }
+  plano(e.efeito === "danca" ? "juiz" : "geral")
+  if (e.efeito === "danca") {
+    toast(`💃 <b>${esc(e.nome)}</b> fez o juiz dançar!`)
+    faixa("💃 JUIZ DANÇA!", "presente de " + e.nome, 2500)
+    anim.danca = 1; somFesta(7); soltarConfete(80); await dormir(3500); plano("geral"); await dormir(3500); anim.danca = 0
+  } else if (e.efeito === "anistia") {
+    faixa("🕊️ ANISTIA GERAL!", e.nome + " deu advogado pra fila inteira", 4000)
+    soltarConfete(220); plano("martelo"); await dormir(400); await martelar(); await dormir(4200); plano("geral")
+  } else if (e.efeito === "recesso") {
+    faixa("🎉 RECESSO!", "meta de " + e.nome + " batida!", 3500)
+    anim.danca = 1; somFesta(6); soltarConfete(260); await dormir(6000); anim.danca = 0
+  }
+}
+
+// Fila de reprodução: um evento por vez, sem atropelar
+const roteiro = []
+let tocando = false
+async function processar() {
+  if (tocando) return; tocando = true
+  while (roteiro.length) {
+    const m = roteiro.shift()
+    try { m.tipo === "caso" ? await tocarCaso(m) : await tocarEfeito(m) } catch (e) { console.error(e) }
+    avisarTerminou(m.id)
+  }
+  tocando = false
+}
+function receber(m) {
+  if (m.tipo === "estado") atualizarEstado(m)
+  else if (m.tipo === "juri") atualizarJuri(m)
+  else if (m.tipo === "presente") piscarPresente(m.nivel), toast(`${ICONES[m.nivel]} <b>${esc(m.nome)}</b> → ${esc(m.titulo)}`)
+  else if (m.tipo === "seguiu") toast(`➕ <b>${esc(m.nome)}</b> ganhou a carteirinha da OAB!`)
+  else if (m.tipo === "ocioso") { if (!tocando) { $("ocioso").classList.add("on"); if (!anim.ocioso) anim.ocioso = true } }
+  else if (m.tipo === "caso" || m.tipo === "efeito") { roteiro.push(m); processar() }
+}
+
+// ───────────────────────── Conexão: servidor real ou chat falso ─────────────────────────
+let avisarTerminou = () => {}
+let somLigado = false
+const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/modo=teste/.test(location.search)
+
+if (local) {
+  somLigado = true // no OBS o áudio toca sem precisar de toque
+  const es = new EventSource("/eventos")
+  es.onmessage = (ev) => receber(JSON.parse(ev.data))
+  avisarTerminou = (id) => fetch("/terminou", { method: "POST", body: JSON.stringify({ id }) }).catch(() => {})
+} else iniciarTeste()
+
+function iniciarTeste() {
+  $("som").style.display = "flex"
+  $("som").onclick = () => { somLigado = true; audioCtx().resume?.(); $("som").style.display = "none"; try { speechSynthesis.speak(new SpeechSynthesisUtterance("")) } catch {} }
+  $("abreTeste").style.display = "block"
+  $("abreTeste").onclick = () => $("teste").classList.toggle("on")
+  $("fechaTeste").onclick = () => $("teste").classList.remove("on")
+  $("bZonas").onclick = () => $("zonas").classList.toggle("on")
+
+  const NOMES = ["ana_clara", "joaopedro", "gamer_br", "luizinho77", "bia.silva", "caio_rx", "mari_sz", "thiaguin", "duda.oficial", "rafa_bolado", "nanda_k", "pedrinho.exe"]
+  const CONF = ["comi o último pedaço de pizza e culpei meu irmão", "deixei meu amigo no vácuo 3 dias", "dei like sem querer na foto antiga da ex", "falei que tava chegando e nem tinha saído de casa", "roubei o wifi do vizinho", "fingi que tava dormindo pra não lavar a louça", "assisti o episódio sem o meu namorado", "coloquei ketchup na pizza", "mandei áudio de 5 minutos", "zerei o jogo do meu primo"]
+  const pick = (a) => a[Math.random() * a.length | 0]
+  const fila = [], padrinhos = new Map(), vezes = new Map(); let julgados = 340, curtidas = 0, meta = 1000, efeitos = [], ocupado = false
+  let votos = { culpado: 0, inocente: 0 }
+  const votar = (lado) => { votos[lado]++; receber({ tipo: "juri", ...votos }) }
+
+  const estado = () => receber({ tipo: "estado", tamanhoFila: fila.length, julgados, curtidas, proximaMeta: meta, metaPasso: 1000, fila: fila.slice(0, 10), padrinhos: [...padrinhos].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([nome, moedas]) => ({ nome, moedas })) })
+  const entrar = (user, texto, extra = {}) => {
+    if (fila.some((c) => c.user === user)) { Object.assign(fila.find((c) => c.user === user), extra); return }
+    const confissao = limparComentario(texto) || confissaoPadrao()
+    const caso = { id: Math.random().toString(36).slice(2, 10), user, nome: nomeSeguro(user, user) || "Réu misterioso", confissao, advogado: false, prioridade: 0, ...extra }
+    caso.prioridade ? fila.unshift(caso) : fila.push(caso); estado()
+  }
+  const presentear = (user, moedas) => {
+    padrinhos.set(user, (padrinhos.get(user) || 0) + moedas)
+    const n = nivelDoPresente(moedas); receber({ tipo: "presente", nome: user, nivel: n.id, titulo: n.titulo })
+    const sobe = (mud, conf) => { const i = fila.findIndex((c) => c.user === user); if (i >= 0) { const [c] = fila.splice(i, 1); Object.assign(c, mud); fila.unshift(c) } else entrar(user, conf, mud) }
+    if (n.id === "furar") sobe({ prioridade: 1 }, "mandou presente e exigiu ser julgado agora")
+    if (n.id === "advogado") sobe({ prioridade: 2, advogado: true }, "contratou advogado antes do crime")
+    if (n.id === "recurso") sobe({ prioridade: 3, advogado: true, recurso: true }, "pediu recurso da última sentença")
+    if (n.id === "danca") efeitos.push({ tipo: "efeito", efeito: "danca", nome: user })
+    if (n.id === "anistia") { fila.forEach((c) => (c.advogado = true)); efeitos.push({ tipo: "efeito", efeito: "anistia", nome: user }) }
+    estado()
+  }
+  avisarTerminou = () => { ocupado = false; proximo() }
+  function proximo() {
+    if (ocupado) return
+    if (efeitos.length) { ocupado = true; receber(efeitos.shift()); return }
+    if (!fila.length) { receber({ tipo: "ocioso" }); return }
+    ocupado = true
+    const c = fila.shift(); julgados++; estado()
+    vezes.set(c.user, (vezes.get(c.user) || 0) + 1); votos = { culpado: 0, inocente: 0 }
+    receber({ tipo: "caso", ...c, vezes: vezes.get(c.user), ...juizReserva(c) })
+  }
+  setInterval(proximo, 1000)
+  setInterval(() => entrar(Math.random() < .25 ? pick([...vezes.keys()].concat(pick(NOMES) + "1")) : pick(NOMES) + (Math.random() * 90 | 0), Math.random() < .2 ? pick(["oi", "kkkk", "👀", "rizz zero", "perdi toda a aura no rolê"]) : pick(CONF)), 5000)
+  setInterval(() => presentear(pick(NOMES), pick([1, 1, 1, 5, 5, 30, 100])), 30000)
+  setInterval(() => { if (juriAberto && Math.random() < .6) votar(Math.random() < .55 ? "culpado" : "inocente") }, 900)
+  $("vC").onclick = () => votar("culpado"); $("vI").onclick = () => votar("inocente")
+  setInterval(() => { curtidas += 20 + (Math.random() * 50 | 0); if (curtidas >= meta) { efeitos.push({ tipo: "efeito", efeito: "recesso", nome: meta + " curtidas" }); meta += 1000 } estado() }, 2500)
+  setTimeout(() => receber({ tipo: "seguiu", nome: "visitante" }), 4000)
+  for (let i = 0; i < 7; i++) entrar(pick(NOMES) + i, pick(CONF))
+
+  $("fConf").onsubmit = (ev) => { ev.preventDefault(); const nome = $("iNome").value.trim() || "voce"; entrar(nome, $("iConf").value, { prioridade: 1 }); $("iConf").value = ""; toast(`💬 <b>${esc(nome)}</b> entrou na fila`) }
+  $("gBtns").innerHTML = NIVEIS_PRESENTE.slice().reverse().map((n) => `<button class="b" type="button" data-m="${n.min}">${ICONES[n.id]} ${n.titulo}</button>`).join("")
+  $("gBtns").onclick = (ev) => { const b = ev.target.closest("button"); if (b) presentear($("iNome").value.trim() || "voce", +b.dataset.m) }
+}
+</script>
+</body>
+</html>

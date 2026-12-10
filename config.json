@@ -1,0 +1,34 @@
+{
+  "usuarioTikTok": "SEU_USUARIO_SEM_ARROBA",
+  "porta": 3939,
+  "filaMaxima": 300,
+  "esperaEntreJulgamentosMs": 600000,
+  "tempoMaximoCasoMs": 90000,
+  "metaCurtidas": 1000,
+
+  "ia": {
+    "provedores": [
+      { "nome": "ollama", "tipo": "ollama", "ativo": true, "url": "http://127.0.0.1:11434", "modelo": "gemma3:4b", "timeoutMs": 20000 },
+      { "nome": "groq", "tipo": "openai", "ativo": true, "url": "https://api.groq.com/openai/v1/chat/completions", "modelo": "llama-3.3-70b-versatile", "chaveEnv": "GROQ_API_KEY", "timeoutMs": 10000 },
+      { "nome": "gemini", "tipo": "openai", "ativo": true, "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "modelo": "gemini-flash-latest", "chaveEnv": "GEMINI_API_KEY", "timeoutMs": 10000 }
+    ]
+  },
+
+  "voz": {
+    "ativo": true,
+    "python": "python",
+    "vozJuiz": "pm_alex",
+    "vozAdvogado": "pf_dora",
+    "vozesReus": ["pm_santa", "pf_dora", "pm_alex"],
+    "velocidade": 1.05
+  },
+
+  "moderacao": {
+    "palavrasExtras": []
+  },
+
+  "teste": {
+    "comentariosPorMinuto": 6,
+    "presenteACadaMs": 25000
+  }
+}
