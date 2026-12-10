@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Refrina Refrigeração | Instalação, Manutenção e Conserto de Ar-Condicionado em Salvador</title>
 <meta name="description" content="Refrina Refrigeração em Salvador desde 2012. Instalação, manutenção preventiva e corretiva e conserto de ar-condicionado e refrigeração comercial e industrial. Chame no WhatsApp.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0A2E4D">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Refrina Refrigeração — Salvador-BA">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -36,194 +36,254 @@
 </script>
 <style>
 :root{
-  --bg:#FFFFFF;--bg-alt:#F7F8FA;--ink:#0A0A0A;--text:#52525B;--line:#E4E4E7;
-  --brand:#0B3D66;--brand-hover:#0A2E4D;--brand-soft:#8AA6BE;--on-dark:#FAFAFA;--on-dark-2:#A1A1AA;--wa:#25D366;
-  --wrap:1120px;--ease:cubic-bezier(.2,.7,.2,1)
+  --white:#FFFFFF;--alt:#F2F5F8;--ink:#0A0A0A;--text:#52525B;--line:#E4E4E7;
+  --brand:#0B3D66;--deep:#0A2E4D;--night:#061C30;--ice:#9FD8F2;--on-dark:#F4F8FB;--on-dark-2:#A9BED0;--dark-line:rgba(255,255,255,.12);--wa:#25D366;
+  --wrap:1120px;--ease:cubic-bezier(.2,.7,.2,1);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;color:var(--text);background:var(--white);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 svg{display:block;flex:none}
-:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:4px}
+.light :focus-visible,.alt :focus-visible{outline-color:var(--brand)}
 .wrap{width:100%;max-width:calc(var(--wrap) + 48px);margin-inline:auto;padding-inline:24px}
 h1,h2,h3{color:var(--ink);font-weight:700}
-h1{font-size:36px;line-height:1.05;letter-spacing:-.02em}
-h2{font-size:28px;line-height:1.15;letter-spacing:-.01em}
-h3{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.005em}
-.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
-section{padding:64px 0}
-.alt{background:var(--bg-alt)}
-.sec-head{max-width:640px;margin-bottom:40px}
-.sec-head h2{margin-top:12px}
-.sec-head p{margin-top:12px;font-size:17px}
+h1{font-size:38px;line-height:1.04;letter-spacing:-.025em}
+h2{font-size:30px;line-height:1.12;letter-spacing:-.015em}
+h3{font-size:18px;font-weight:600;line-height:1.35}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.eyebrow::before{content:"";width:18px;height:2px;background:currentColor}
+section{padding:72px 0}
+.dark{background:var(--deep);color:var(--on-dark-2)}
+.dark h1,.dark h2,.dark h3{color:var(--on-dark)}
+.dark .eyebrow{color:var(--ice)}
+.alt{background:var(--alt)}
+.sec-head{display:grid;gap:14px;margin-bottom:40px}
+.sec-head p{font-size:17px;max-width:520px}
+/* grade técnica de fundo (svg, sem gradiente) */
+.grid-bg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M56 0H0v56' fill='none' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E")}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 24px;border-radius:8px;font-size:16px;font-weight:600;line-height:1;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 24px;border-radius:8px;font-size:16px;font-weight:600;line-height:1;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s}
 .btn svg{width:18px;height:18px}
+.btn-ice{background:var(--ice);color:var(--night)}
+.btn-ice:hover{background:#C3E8F8}
 .btn-primary{background:var(--brand);color:#fff}
-.btn-primary:hover{background:var(--brand-hover)}
-.btn-white{background:#fff;color:var(--brand)}
-.btn-white:hover{background:#E9EEF3}
-.link{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);height:48px;padding:0 4px}
-.link span{transition:transform .2s var(--ease)}
-.link:hover span{transform:translateY(2px)}
+.btn-primary:hover{background:var(--deep)}
+.btn-ghost{border:1px solid rgba(255,255,255,.28);color:#fff}
+.btn-ghost:hover{border-color:#fff}
 
-/* nav */
-header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(255,255,255,0);border-bottom:1px solid transparent;transition:background-color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
-header.scrolled{background:#fff;border-bottom-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+/* logo */
+.logo{display:inline-flex;align-items:center;gap:12px;color:var(--ink)}
+.logo svg{width:36px;height:36px}
+.logo .wm{display:flex;flex-direction:column;line-height:1}
+.logo b{font-size:16px;font-weight:700;letter-spacing:.3em}
+.logo small{font-size:8.5px;font-weight:600;letter-spacing:.4em;color:var(--text);margin-top:5px}
+
+/* header */
+header{position:fixed;inset:0 0 auto;z-index:50;color:#fff;border-bottom:1px solid transparent;transition:background-color .25s var(--ease),border-color .25s,color .25s}
+header .logo{color:#fff}
+header .logo small{color:var(--on-dark-2)}
+header.scrolled,header.open{background:#fff;color:var(--ink);border-bottom-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+header.scrolled .logo,header.open .logo{color:var(--ink)}
+header.scrolled .logo small,header.open .logo small{color:var(--text)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
-.logo{font-size:17px;font-weight:700;letter-spacing:.34em;color:var(--ink);margin-right:-.34em}
 .nav ul{display:none;list-style:none}
-.nav ul a{font-size:15px;font-weight:500;color:var(--text);transition:color .15s}
-.nav ul a:hover{color:var(--ink)}
+.nav ul a{font-size:15px;font-weight:500;opacity:.82;transition:opacity .15s}
+.nav ul a:hover{opacity:1}
 .nav .btn{display:none;height:40px;padding:0 16px;font-size:15px}
-.menu-btn{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;background:none;border:0;border-radius:8px;cursor:pointer;color:var(--ink)}
+header:not(.scrolled) .nav .btn{background:var(--ice);color:var(--night)}
+.menu-btn{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;background:none;border:0;border-radius:8px;cursor:pointer;color:inherit}
 .menu-btn svg{width:22px;height:22px}
 .menu-btn .x{display:none}
-header.open{background:#fff;border-bottom-color:var(--line)}
 header.open .menu-btn .x{display:block}header.open .menu-btn .bars{display:none}
 .drawer{display:none;border-top:1px solid var(--line);background:#fff}
 header.open .drawer{display:block}
 .drawer ul{list-style:none;padding:8px 24px 24px}
 .drawer li a{display:block;padding:14px 0;font-size:17px;font-weight:500;color:var(--ink);border-bottom:1px solid var(--line)}
-.drawer li a.btn{display:flex;width:100%;margin-top:20px;padding:0 24px;border-bottom:0;color:#fff;font-size:16px;font-weight:600}
-.drawer li.cta{list-style:none}
+.drawer li a.btn{display:flex;width:100%;margin-top:20px;border:0;color:#fff}
 
 /* hero */
-.hero{padding:136px 0 64px}
-.hero-grid{display:grid;gap:56px}
-.hero h1{margin-top:20px}
+.hero{padding:120px 0 0;position:relative}
+.hero-grid{display:grid;gap:48px;padding-bottom:64px}
+.hero h1{margin-top:22px}
 .hero h1 span{display:block}
-.hero .sub{margin-top:24px;font-size:18px;line-height:1.55;color:var(--text);max-width:540px}
-.hero .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:32px}
-.hero .proof{margin-top:28px;font-size:13px;color:var(--text);display:flex;flex-wrap:wrap;gap:4px 10px}
-.hero .proof i{font-style:normal;color:#A1A1AA}
-.who{align-self:end;border-top:1px solid var(--ink)}
-.who p{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);padding:16px 0 8px}
-.who ul{list-style:none}
-.who li{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px;color:var(--ink);font-weight:500}
-.who li small{font-size:13px;color:var(--text);font-weight:400}
+.hero h1 .ice{color:var(--ice)}
+.hero .sub{margin-top:24px;font-size:18px;line-height:1.55;color:var(--on-dark-2);max-width:520px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero .proof{margin-top:28px;font-family:var(--mono);font-size:12px;color:var(--on-dark-2);display:flex;flex-wrap:wrap;gap:6px 14px;letter-spacing:.02em}
+.hero .proof span{display:inline-flex;align-items:center;gap:8px}
+.hero .proof span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ice)}
+.hero-img{position:relative;margin:0;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--night)}
+.hero-img img{width:100%;height:100%;object-fit:cover}
+.hero-img figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;padding:14px 16px;background:rgba(6,28,48,.82);color:var(--on-dark);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em}
+.hero-img figcaption span:last-child{color:var(--ice)}
 
-/* trust */
-.trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
-.trust ul{list-style:none;display:grid;grid-template-columns:1fr 1fr}
-.trust li{padding:20px 16px 20px 0;font-size:15px;font-weight:500;color:var(--ink)}
-.trust li:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
-.trust li:nth-child(n+3){border-top:1px solid var(--line)}
+/* faixa de dados */
+.stats{background:var(--night);border-top:1px solid var(--dark-line)}
+.stats ul{list-style:none;display:grid;grid-template-columns:1fr 1fr}
+.stats li{padding:24px 16px 24px 0;border-bottom:1px solid var(--dark-line)}
+.stats li:nth-child(even){padding-left:16px;border-left:1px solid var(--dark-line)}
+.stats small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2)}
+.stats b{display:block;margin-top:6px;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--on-dark)}
 
-/* services */
-.grid{display:grid;grid-template-columns:1fr;gap:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s var(--ease)}
-.card:hover{border-color:#A1A1AA}
-.card svg{width:24px;height:24px;color:var(--brand)}
-.card h3{margin-top:20px}
+/* serviços (bento) */
+.bento{display:grid;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .2s var(--ease)}
+.card:hover{border-color:#9FB3C5}
+.card .ph{aspect-ratio:16/10;overflow:hidden;background:var(--alt)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.card:hover .ph img{transform:scale(1.04)}
+.card .cb{padding:24px;display:flex;flex-direction:column;flex:1}
+.card .ic{width:40px;height:40px;border-radius:10px;background:#E8F0F6;display:grid;place-items:center;color:var(--brand)}
+.card .ic svg{width:22px;height:22px}
+.card h3{margin-top:16px}
 .card p{margin-top:6px;font-size:15px}
-.card .tag{display:inline-block;margin-top:16px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.card .go{margin-top:auto;padding-top:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--brand)}
+.card .go svg{width:16px;height:16px;transition:transform .2s var(--ease)}
+.card:hover .go svg{transform:translateX(4px)}
+.card.feat{background:var(--deep);border-color:var(--deep)}
+.card.feat h3{color:var(--on-dark);font-size:22px}
+.card.feat p{color:var(--on-dark-2)}
+.card.feat .ic{background:rgba(159,216,242,.14);color:var(--ice)}
+.card.feat .go{color:var(--ice)}
+.card .tag{align-self:flex-start;margin-bottom:14px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ice);border:1px solid rgba(159,216,242,.35);border-radius:4px;padding:3px 8px}
 
-/* about */
-.about{display:grid;gap:40px}
-.about h2{margin-top:12px}
+/* sobre: placa de identificação */
+.about{display:grid;gap:48px;align-items:center}
+.about h2{margin-top:14px}
 .about .copy p{margin-top:16px;font-size:17px}
-.facts{border-top:1px solid var(--ink)}
-.facts div{display:grid;grid-template-columns:1fr;gap:2px;padding:16px 0;border-bottom:1px solid var(--line)}
-.facts dt{font-size:13px;color:var(--text)}
-.facts dd{color:var(--ink);font-weight:500}
-.facts .cnpj{display:inline-flex;align-items:center;gap:8px}
-.facts .cnpj b{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);border:1px solid #C9D6E2;border-radius:4px;padding:2px 6px}
+.about .copy p strong{color:var(--on-dark);font-weight:600}
+.plate{position:relative;background:#E7ECF1;color:#1B2733;border-radius:10px;padding:28px 26px 22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 0 rgba(0,0,0,.25),0 24px 48px -28px rgba(0,0,0,.6)}
+.plate i{position:absolute;width:9px;height:9px;border-radius:50%;background:#B9C4CF;box-shadow:inset 0 1px 1px rgba(0,0,0,.25)}
+.plate i:nth-of-type(1){top:10px;left:10px}.plate i:nth-of-type(2){top:10px;right:10px}.plate i:nth-of-type(3){bottom:10px;left:10px}.plate i:nth-of-type(4){bottom:10px;right:10px}
+.plate .ph-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:2px solid #1B2733}
+.plate .ph-head .logo{gap:10px}.plate .ph-head .logo svg{width:28px;height:28px}.plate .ph-head .logo b{font-size:13px}.plate .ph-head .logo small{font-size:7px;color:#56616C}
+.plate .ph-head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#56616C;text-align:right}
+.plate dl{font-family:var(--mono);font-size:13px}
+.plate dl div{display:grid;grid-template-columns:1fr;gap:2px;padding:11px 0;border-bottom:1px dashed #A7B3BF}
+.plate dt{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#56616C}
+.plate dd{font-weight:600;color:#0D1822}
+.plate dd .ok{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:.08em;color:#fff;background:#1F7A4D;border-radius:3px;padding:1px 6px;vertical-align:1px}
+.plate .foot{display:flex;justify-content:space-between;padding-top:12px;font-family:var(--mono);font-size:10.5px;color:#56616C;letter-spacing:.06em}
 
-/* steps */
-.steps{list-style:none;display:grid;gap:0;counter-reset:s}
-.step{padding:28px 0;border-top:1px solid var(--line)}
-.step .n{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--brand-soft)}
-.step h3{margin-top:16px}
+/* passos */
+.steps{list-style:none;display:grid;gap:0;position:relative}
+.step{position:relative;padding:0 0 36px 56px}
+.step::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:1px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .n{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-family:var(--mono);font-size:13px;font-weight:600}
+.step h3{padding-top:7px}
 .step p{margin-top:6px;font-size:15px;max-width:320px}
 
-/* cta band */
-.band{background:var(--brand-hover);color:var(--on-dark);text-align:center;padding:80px 0}
-.band h2{color:var(--on-dark);max-width:720px;margin:0 auto}
-.band p{color:#B8C7D6;margin-top:14px;font-size:17px}
-.band .btn{margin-top:32px}
+/* faixa de foto */
+.strip{margin:0;height:clamp(200px,30vw,420px);overflow:hidden;background:var(--night)}
+.strip img{width:100%;height:100%;object-fit:cover;object-position:center 60%}
+
+/* cta */
+.band{text-align:left;padding:80px 0}
+.band-grid{display:grid;gap:32px;align-items:end}
+.band h2{font-size:34px;max-width:620px}
+.band p{margin-top:14px;font-size:17px}
+.band .tel{font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--on-dark-2);margin-top:14px}
+.band .tel b{color:var(--on-dark);font-weight:600}
 
 /* faq */
-.faq{max-width:800px}
+.faq-grid{display:grid;gap:40px}
+.faq-side p{margin-top:16px;font-size:16px}
+.faq-side a{color:var(--brand);font-weight:600;border-bottom:1px solid currentColor}
 .faq details{border-bottom:1px solid var(--line)}
 .faq details:first-child{border-top:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 0;font-size:17px;font-weight:600;color:var(--ink)}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary svg{width:20px;height:20px;color:var(--text);transition:transform .25s var(--ease)}
-.faq details[open] summary svg{transform:rotate(45deg)}
+.faq summary span{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:background-color .2s,border-color .2s}
+.faq summary svg{width:16px;height:16px;color:var(--brand);transition:transform .25s var(--ease)}
+.faq details[open] summary span{background:var(--brand);border-color:var(--brand)}
+.faq details[open] summary svg{transform:rotate(45deg);color:#fff}
 .faq .a{overflow:hidden;transition:height .3s var(--ease)}
-.faq .a p{padding:0 40px 22px 0;font-size:16px}
+.faq .a p{padding:0 48px 22px 0;font-size:16px}
 
 /* footer */
-footer{background:#0A0A0A;color:var(--on-dark-2);padding:64px 0 0;font-size:15px}
+footer{background:var(--night);color:var(--on-dark-2);padding:64px 0 0;font-size:15px}
 .f-grid{display:grid;gap:40px;padding-bottom:48px}
 footer .logo{color:var(--on-dark)}
-footer .tag{margin-top:14px;max-width:280px}
-footer h4{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark);margin-bottom:14px}
+footer .logo small{color:var(--on-dark-2)}
+footer .tag{margin-top:16px;max-width:300px}
+footer h4{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark);margin-bottom:14px}
 footer ul{list-style:none;display:grid;gap:10px}
 footer a{transition:color .15s}footer a:hover{color:var(--on-dark)}
-footer address{font-style:normal;line-height:1.6}
-.f-bottom{border-top:1px solid #27272A;padding-top:22px;padding-bottom:28px;font-size:13px;color:#71717A}
+footer address{font-style:normal}
+.f-bottom{border-top:1px solid var(--dark-line);padding-top:22px;padding-bottom:28px;font-size:13px;color:#7C8FA1}
+.f-bottom .credit{margin-top:4px;font-size:12px;color:#5D7186}
 
-.fab{position:fixed;right:20px;bottom:20px;z-index:60;width:56px;height:56px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 20px -10px rgba(0,0,0,.35);transition:transform .2s var(--ease)}
+.fab{position:fixed;right:20px;bottom:20px;z-index:60;width:56px;height:56px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 24px -10px rgba(0,0,0,.45);transition:transform .2s var(--ease)}
 .fab:hover{transform:scale(1.05)}
 .fab svg{width:28px;height:28px}
 
-/* motion */
+/* movimento */
 .js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .4s ease var(--d,0s),transform .4s var(--ease) var(--d,0s)}
 .js [data-r].in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js [data-r]{opacity:1;transform:none;transition:none}.faq .a{transition:none}}
 
 /* tablet */
 @media (min-width:640px){
-  .grid{grid-template-columns:1fr 1fr}
-  .trust ul{grid-template-columns:repeat(4,1fr)}
-  .trust li,.trust li:nth-child(even){padding:22px 20px;border-left:1px solid var(--line);border-top:0}
-  .trust li:first-child{padding-left:0;border-left:0}
+  .stats ul{grid-template-columns:repeat(4,1fr)}
+  .stats li,.stats li:nth-child(even){padding:26px 20px;border-left:1px solid var(--dark-line);border-bottom:0}
+  .stats li:first-child{padding-left:0;border-left:0}
+  .bento{grid-template-columns:1fr 1fr}
+  .card.wide{grid-column:1/-1}
+  .plate{padding:32px 32px 24px}
+  .plate dl div{grid-template-columns:150px 1fr;gap:16px;align-items:baseline}
   .steps{grid-template-columns:repeat(3,1fr);gap:24px}
-  .facts div{grid-template-columns:140px 1fr;gap:16px}
+  .step{padding:56px 0 0}
+  .step::before{left:48px;right:-24px;top:19px;bottom:auto;width:auto;height:1px}
+  .step:last-child::before{display:none}
   .f-grid{grid-template-columns:1fr 1fr}
   .f-grid>div:first-child{grid-column:1/-1}
 }
 /* desktop */
 @media (min-width:1025px){
-  h1{font-size:56px}h2{font-size:36px}
-  section{padding:96px 0}
+  h1{font-size:56px}h2{font-size:40px}
+  section{padding:112px 0}
   .nav ul{display:flex;gap:32px}
   .nav .btn{display:inline-flex}
   .menu-btn,.drawer{display:none!important}
-  .hero{padding:184px 0 96px}
-  .hero-grid{grid-template-columns:1fr 340px;gap:48px;align-items:center}
-  .trust li,.trust li:nth-child(even){font-size:14px;white-space:nowrap;padding:22px 24px}
-  .grid{grid-template-columns:repeat(3,1fr);gap:24px}
-  .about{grid-template-columns:6fr 5fr;gap:64px;align-items:start}
+  .hero{padding:152px 0 0}
+  .hero-grid{grid-template-columns:1fr 360px;gap:48px;align-items:center;padding-bottom:96px}
+  .hero-img{aspect-ratio:4/5}
+  .sec-head{grid-template-columns:1fr 1fr;align-items:end;gap:56px}
+  .sec-head .eyebrow{grid-column:1/-1}
+  .bento{grid-template-columns:repeat(3,1fr);gap:20px}
+  .card.big{grid-column:span 2;flex-direction:row}
+  .card.big .ph{aspect-ratio:auto;flex:1.15}
+  .card.big .cb{flex:1;padding:32px}
+  .card.wide{grid-column:1/-1;flex-direction:row}
+  .card.wide .ph{aspect-ratio:auto;flex:2}
+  .card.wide .cb{flex:1;padding:32px}
+  .about{grid-template-columns:1fr 480px;gap:72px}
   .band{padding:112px 0}
+  .band-grid{grid-template-columns:1fr auto}
+  .band h2{font-size:44px}
+  .faq-grid{grid-template-columns:360px 1fr;gap:72px}
+  .faq-side{position:sticky;top:110px;align-self:start}
   .f-grid{grid-template-columns:2fr 2fr 1fr}
   .f-grid>div:first-child{grid-column:auto}
   .fab{right:28px;bottom:28px}
 }
-
-.hero-img{margin:0;border-radius:12px;overflow:hidden;background:var(--bg-alt);aspect-ratio:4/5;max-height:560px}
-.hero-img img{width:100%;height:100%;object-fit:cover;display:block}
-.card{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.card .ph{aspect-ratio:16/10;overflow:hidden;background:var(--bg-alt);border-bottom:1px solid var(--line)}
-.card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
-.card:hover .ph img{transform:scale(1.03)}
-.card .cb{padding:24px}
-.card .cb h3{margin-top:16px}
-.side{display:grid;gap:28px}
-.sobre-img{width:100%;height:auto;display:block;border-radius:12px;aspect-ratio:16/10;object-fit:cover}
-.strip{margin:0;height:clamp(200px,32vw,440px);overflow:hidden;background:var(--bg-alt)}
-.strip img{width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block}
-footer .credit{margin-top:6px;color:#52525B;font-size:12px}
-@media (max-width:1024px){.hero-img{aspect-ratio:4/3;max-height:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0B3D66"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36V12h10a6.5 6.5 0 0 1 0 13H14"/><path d="M22 25l9 11"/></g><g stroke="#9FD8F2" stroke-width="2.5" stroke-linecap="round"><path d="M33 16h5"/><path d="M35 21h3"/></g></symbol>
+  <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
 <header id="top">
   <nav class="wrap nav" aria-label="Principal">
-    <a class="logo" href="#top" aria-label="Refrina Refrigeração, início">REFRINA</a>
+    <a class="logo" href="#top" aria-label="Refrina Refrigeração, início"><svg aria-hidden="true"><use href="#mark"/></svg><span class="wm"><b>REFRINA</b><small>REFRIGERAÇÃO</small></span></a>
     <ul>
       <li><a href="#servicos">Serviços</a></li>
       <li><a href="#sobre">Sobre</a></li>
@@ -244,121 +304,131 @@ footer .credit{margin-top:6px;color:#52525B;font-size:12px}
       <li><a href="#como-funciona">Como funciona</a></li>
       <li><a href="#perguntas">Perguntas</a></li>
       <li><a href="#contato">Contato</a></li>
-      <li class="cta"><a class="btn btn-primary js-wa" href="https://wa.me/5571988574515">Chamar no WhatsApp</a></li>
+      <li><a class="btn btn-primary js-wa" href="https://wa.me/5571988574515">Chamar no WhatsApp</a></li>
     </ul>
   </div>
 </header>
 
 <main>
-  <section class="hero">
+  <section class="hero dark grid-bg">
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow" data-r>Salvador e região • Desde 2012</p>
-        <h1 data-r style="--d:.05s"><span>Ar-condicionado instalado,</span><span>revisado e consertado.</span><span>Sem enrolação.</span></h1>
+        <h1 data-r style="--d:.05s"><span>Ar-condicionado instalado,</span><span>revisado e consertado.</span><span class="ice">Sem enrolação.</span></h1>
         <p class="sub" data-r style="--d:.1s">Atendemos residências, comércios, restaurantes e prédios em Salvador. Você chama no WhatsApp, a gente agenda a visita e resolve.</p>
         <div class="ctas" data-r style="--d:.15s">
-          <a class="btn btn-primary js-wa" href="https://wa.me/5571988574515">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
-            Chamar no WhatsApp</a>
-          <a class="link" href="#servicos">Ver serviços <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ice js-wa" href="https://wa.me/5571988574515"><svg aria-hidden="true"><use href="#wa"/></svg>Chamar no WhatsApp</a>
+          <a class="btn btn-ghost" href="#servicos">Ver serviços <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="proof" data-r style="--d:.2s"><span>Empresa ativa desde 2012</span><i aria-hidden="true">•</i><span>CNPJ 16.499.662/0001-98</span><i aria-hidden="true">•</i><span>Salvador-BA</span></p>
+        <p class="proof" data-r style="--d:.2s"><span>Empresa ativa desde 2012</span><span>CNPJ 16.499.662/0001-98</span><span>Salvador-BA</span></p>
       </div>
       <figure class="hero-img" data-r style="--d:.2s">
         <img src="img/hero.webp" width="1000" height="1250" alt="Unidades condensadoras de ar-condicionado instaladas na fachada de um prédio comercial" fetchpriority="high">
+        <figcaption><span>São Caetano · Salvador-BA</span><span>(71) 98857-4515</span></figcaption>
       </figure>
-    </div>
     </div>
   </section>
 
-  <section class="trust" aria-label="Dados da empresa">
+  <section class="stats" aria-label="Dados da empresa" style="padding:0">
     <div class="wrap">
       <ul>
-        <li data-r><span id="anos">14 anos</span> de mercado</li>
-        <li data-r style="--d:.05s">Atendimento comercial e industrial</li>
-        <li data-r style="--d:.1s">Salvador e região</li>
-        <li data-r style="--d:.15s">Orçamento pelo WhatsApp</li>
+        <li data-r><small>Mercado</small><b id="anos">14 anos</b></li>
+        <li data-r style="--d:.05s"><small>Foco</small><b>Comercial e industrial</b></li>
+        <li data-r style="--d:.1s"><small>Atendimento</small><b>Salvador e região</b></li>
+        <li data-r style="--d:.15s"><small>Orçamento</small><b>Pelo WhatsApp</b></li>
       </ul>
     </div>
   </section>
 
-  <section id="servicos">
+  <section id="servicos" class="alt">
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow" data-r>Serviços</p>
         <h2 data-r>O que a Refrina faz</h2>
         <p data-r>Instalação, manutenção e conserto — para casa, comércio e indústria.</p>
       </div>
-      <div class="grid">
-        <article class="card" data-r>
-          <div class="ph"><img src="img/instalacao.webp" width="800" height="500" alt="Aparelho split de ar-condicionado instalado na parede" loading="lazy"></div>
-          <div class="cb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 8h12"/><path d="M18.3 17.7a2.5 2.5 0 0 1-3.16 3.83 2.53 2.53 0 0 1-1.14-2V12"/><path d="M6.6 15.6A2 2 0 1 0 10 17v-5"/></svg>
-          <h3>Instalação de ar-condicionado</h3>
-          <p>Split, janela e multi-split instalados com garantia de serviço.</p>
-          </div>
-        </article>
-        <article class="card" data-r style="--d:.05s">
-          <div class="ph"><img src="img/preventiva.webp" width="800" height="500" alt="Detalhe da saída de ar de um aparelho split" loading="lazy"></div>
-          <div class="cb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-          <h3>Manutenção preventiva</h3>
-          <p>Limpeza e revisão programada para o aparelho não parar no pior momento.</p>
-          </div>
-        </article>
-        <article class="card" data-r style="--d:.1s">
-          <div class="ph"><img src="img/corretiva.webp" width="800" height="500" alt="Unidade condensadora de ar-condicionado fixada em suporte na parede" loading="lazy"></div>
-          <div class="cb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          <h3>Manutenção corretiva</h3>
-          <p>Diagnóstico e conserto de defeitos, com troca de peças quando necessário.</p>
-          </div>
-        </article>
-        <article class="card" data-r>
+      <div class="bento">
+        <a class="card feat big js-wa" data-msg="Olá! Vim pelo site e quero um orçamento de refrigeração comercial." href="https://wa.me/5571988574515" data-r>
           <div class="ph"><img src="img/comercial.webp" width="800" height="500" alt="Cozinha comercial com refrigeradores de porta de vidro" loading="lazy"></div>
           <div class="cb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/></svg>
-          <h3>Refrigeração comercial</h3>
-          <p>Balcões, freezers, câmaras frias e expositores funcionando sem parar.</p>
+            <span class="tag">Foco principal</span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/></svg></span>
+            <h3>Refrigeração comercial</h3>
+            <p>Balcões, freezers, câmaras frias e expositores funcionando sem parar.</p>
+            <span class="go">Pedir orçamento <svg aria-hidden="true"><use href="#arrow"/></svg></span>
           </div>
-        </article>
-        <article class="card" data-r style="--d:.05s">
+        </a>
+        <a class="card feat js-wa" data-msg="Olá! Vim pelo site e quero um orçamento de refrigeração industrial." href="https://wa.me/5571988574515" data-r style="--d:.05s">
           <div class="ph"><img src="img/industrial.webp" width="800" height="500" alt="Conjunto de condensadores de refrigeração industrial" loading="lazy"></div>
           <div class="cb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg>
-          <h3>Refrigeração industrial</h3>
-          <p>Equipamentos de grande porte para indústrias e operações que não podem parar.</p>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg></span>
+            <h3>Refrigeração industrial</h3>
+            <p>Equipamentos de grande porte para indústrias e operações que não podem parar.</p>
+            <span class="go">Pedir orçamento <svg aria-hidden="true"><use href="#arrow"/></svg></span>
           </div>
-        </article>
-        <article class="card" data-r style="--d:.1s">
-          <div class="ph"><img src="img/predial.webp" width="800" height="500" alt="Duas unidades condensadoras instaladas na parede de um prédio" loading="lazy"></div>
+        </a>
+        <a class="card js-wa" data-msg="Olá! Vim pelo site e quero um orçamento de instalação de ar-condicionado." href="https://wa.me/5571988574515" data-r>
+          <div class="ph"><img src="img/instalacao.webp" width="800" height="500" alt="Aparelho split de ar-condicionado instalado na parede" loading="lazy"></div>
           <div class="cb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
-          <h3>Serviços prediais</h3>
-          <p>Climatização e refrigeração para prédios, condomínios e instalações comerciais.</p>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 8h12"/><path d="M18.3 17.7a2.5 2.5 0 0 1-3.16 3.83 2.53 2.53 0 0 1-1.14-2V12"/><path d="M6.6 15.6A2 2 0 1 0 10 17v-5"/></svg></span>
+            <h3>Instalação de ar-condicionado</h3>
+            <p>Split, janela e multi-split instalados com garantia de serviço.</p>
+            <span class="go">Pedir orçamento <svg aria-hidden="true"><use href="#arrow"/></svg></span>
           </div>
-        </article>
+        </a>
+        <a class="card js-wa" data-msg="Olá! Vim pelo site e quero agendar uma manutenção preventiva." href="https://wa.me/5571988574515" data-r style="--d:.05s">
+          <div class="ph"><img src="img/preventiva.webp" width="800" height="500" alt="Detalhe da saída de ar de um aparelho split" loading="lazy"></div>
+          <div class="cb">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
+            <h3>Manutenção preventiva</h3>
+            <p>Limpeza e revisão programada para o aparelho não parar no pior momento.</p>
+            <span class="go">Agendar revisão <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card js-wa" data-msg="Olá! Vim pelo site, meu aparelho está com defeito e preciso de conserto." href="https://wa.me/5571988574515" data-r style="--d:.1s">
+          <div class="ph"><img src="img/corretiva.webp" width="800" height="500" alt="Unidade condensadora de ar-condicionado fixada em suporte na parede" loading="lazy"></div>
+          <div class="cb">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+            <h3>Manutenção corretiva</h3>
+            <p>Diagnóstico e conserto de defeitos, com troca de peças quando necessário.</p>
+            <span class="go">Relatar defeito <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="card wide js-wa" data-msg="Olá! Vim pelo site e quero um orçamento de serviços prediais para prédio/condomínio." href="https://wa.me/5571988574515" data-r>
+          <div class="ph"><img src="img/predial.webp" width="800" height="500" alt="Condensadoras de ar-condicionado instaladas na lateral de um prédio comercial" loading="lazy"></div>
+          <div class="cb">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg></span>
+            <h3>Serviços prediais</h3>
+            <p>Climatização e refrigeração para prédios, condomínios e instalações comerciais.</p>
+            <span class="go">Falar com a Refrina <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+          </div>
+        </a>
       </div>
     </div>
   </section>
 
-  <section id="sobre" class="alt">
+  <section id="sobre" class="dark grid-bg">
     <div class="wrap about">
       <div class="copy">
         <p class="eyebrow" data-r>Sobre</p>
         <h2 data-r>Uma empresa de refrigeração, não um bico</h2>
-        <p data-r>A Refrina existe desde 2012. É uma empresa formal, com CNPJ ativo, que atende Salvador e região com instalação, manutenção e conserto de ar-condicionado e refrigeração.</p>
+        <p data-r>A Refrina existe desde 2012. É uma empresa formal, com <strong>CNPJ ativo</strong>, que atende Salvador e região com instalação, manutenção e conserto de ar-condicionado e refrigeração.</p>
         <p data-r>O foco é o cliente comercial e industrial — comércios, restaurantes, prédios e indústrias que precisam do equipamento funcionando todos os dias — sem abrir mão do atendimento residencial.</p>
       </div>
-      <div class="side" data-r style="--d:.1s">
-        <img class="sobre-img" src="img/sobre.webp" width="1400" height="875" alt="Condensadoras de ar-condicionado instaladas na lateral de um galpão comercial" loading="lazy">
-      <dl class="facts">
-        <div><dt>Fundada em</dt><dd>2012</dd></div>
-        <div><dt>CNPJ</dt><dd class="cnpj">16.499.662/0001-98 <b>Ativo</b></dd></div>
-        <div><dt>Responsável</dt><dd>Nailton Alves da Silva</dd></div>
-        <div><dt>Endereço</dt><dd>Rua Engenheiro Austricliano, 281, São Caetano, Salvador-BA</dd></div>
-        <div><dt>Atendimento</dt><dd>Salvador e região metropolitana</dd></div>
-      </dl>
+      <div class="plate" data-r style="--d:.1s" aria-label="Dados da empresa">
+        <i></i><i></i><i></i><i></i>
+        <div class="ph-head">
+          <span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg><span class="wm"><b>REFRINA</b><small>REFRIGERAÇÃO</small></span></span>
+          <span>Placa de<br>identificação</span>
+        </div>
+        <dl>
+          <div><dt>Fundada em</dt><dd>2012</dd></div>
+          <div><dt>CNPJ</dt><dd>16.499.662/0001-98<span class="ok">ATIVO</span></dd></div>
+          <div><dt>Responsável</dt><dd>Nailton Alves da Silva</dd></div>
+          <div><dt>Endereço</dt><dd>Rua Engenheiro Austricliano, 281, São Caetano, Salvador-BA</dd></div>
+          <div><dt>Atendimento</dt><dd>Salvador e região metropolitana</dd></div>
+        </dl>
+        <div class="foot"><span>Refrigeração · Climatização</span><span>Serviços prediais</span></div>
       </div>
     </div>
   </section>
@@ -368,6 +438,7 @@ footer .credit{margin-top:6px;color:#52525B;font-size:12px}
       <div class="sec-head">
         <p class="eyebrow" data-r>Processo</p>
         <h2 data-r>Como funciona</h2>
+        <p data-r>Do primeiro contato ao equipamento funcionando.</p>
       </div>
       <ol class="steps">
         <li class="step" data-r><span class="n">01</span><h3>Você chama no WhatsApp</h3><p>Conta o que precisa: instalação, manutenção ou conserto.</p></li>
@@ -379,26 +450,30 @@ footer .credit{margin-top:6px;color:#52525B;font-size:12px}
 
   <figure class="strip" aria-hidden="true"><img src="img/faixa.webp" width="1800" height="771" alt="" loading="lazy"></figure>
 
-  <section class="band" aria-label="Chamar no WhatsApp">
-    <div class="wrap">
-      <h2 data-r>Ar-condicionado parado? Chama no WhatsApp.</h2>
-      <p data-r>Resposta rápida em horário comercial. Orçamento sem compromisso.</p>
-      <a class="btn btn-white js-wa" href="https://wa.me/5571988574515" data-r>Chamar no WhatsApp</a>
+  <section class="band dark grid-bg" aria-label="Chamar no WhatsApp">
+    <div class="wrap band-grid">
+      <div>
+        <h2 data-r>Ar-condicionado parado? Chama no WhatsApp.</h2>
+        <p data-r>Resposta rápida em horário comercial. Orçamento sem compromisso.</p>
+        <p class="tel" data-r>WhatsApp <b>(71) 98857-4515</b></p>
+      </div>
+      <a class="btn btn-ice js-wa" href="https://wa.me/5571988574515" data-r><svg aria-hidden="true"><use href="#wa"/></svg>Chamar no WhatsApp</a>
     </div>
   </section>
 
   <section id="perguntas">
-    <div class="wrap">
-      <div class="sec-head">
+    <div class="wrap faq-grid">
+      <div class="faq-side">
         <p class="eyebrow" data-r>Dúvidas</p>
-        <h2 data-r>Perguntas frequentes</h2>
+        <h2 data-r style="margin-top:14px">Perguntas frequentes</h2>
+        <p data-r>Não achou a sua? <a class="js-wa" href="https://wa.me/5571988574515">Pergunta no WhatsApp</a>.</p>
       </div>
       <div class="faq" data-r>
-        <details><summary>Vocês atendem empresas?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div class="a"><p>Sim. Comércios, restaurantes, prédios e indústrias são o nosso foco principal, além do atendimento residencial.</p></div></details>
-        <details><summary>Fazem manutenção preventiva?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div class="a"><p>Sim. A revisão programada evita que o aparelho pare no meio do expediente e reduz o consumo de energia.</p></div></details>
-        <details><summary>A visita de orçamento é cobrada?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div class="a"><p>Chama no WhatsApp e combinamos. Em muitos casos o orçamento é feito na própria visita.</p></div></details>
-        <details><summary>Quais regiões vocês atendem?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div class="a"><p>Salvador e região metropolitana.</p></div></details>
-        <details><summary>Vocês vendem aparelhos?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div class="a"><p>O foco é instalação, manutenção e conserto. Fala com a gente no WhatsApp que a gente orienta o melhor caminho.</p></div></details>
+        <details><summary>Vocês atendem empresas?<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Sim. Comércios, restaurantes, prédios e indústrias são o nosso foco principal, além do atendimento residencial.</p></div></details>
+        <details><summary>Fazem manutenção preventiva?<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Sim. A revisão programada evita que o aparelho pare no meio do expediente e reduz o consumo de energia.</p></div></details>
+        <details><summary>A visita de orçamento é cobrada?<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Chama no WhatsApp e combinamos. Em muitos casos o orçamento é feito na própria visita.</p></div></details>
+        <details><summary>Quais regiões vocês atendem?<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>Salvador e região metropolitana.</p></div></details>
+        <details><summary>Vocês vendem aparelhos?<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a"><p>O foco é instalação, manutenção e conserto. Fala com a gente no WhatsApp que a gente orienta o melhor caminho.</p></div></details>
       </div>
     </div>
   </section>
@@ -407,7 +482,7 @@ footer .credit{margin-top:6px;color:#52525B;font-size:12px}
 <footer id="contato">
   <div class="wrap f-grid">
     <div>
-      <a class="logo" href="#top">REFRINA</a>
+      <a class="logo" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span class="wm"><b>REFRINA</b><small>REFRIGERAÇÃO</small></span></a>
       <p class="tag">Refrigeração e climatização em Salvador desde 2012.</p>
     </div>
     <div>
@@ -431,14 +506,13 @@ footer .credit{margin-top:6px;color:#52525B;font-size:12px}
   <div class="wrap f-bottom">© 2026 Refrina Refrigeração Climatização e Serviços Prediais LTDA — CNPJ 16.499.662/0001-98<p class="credit">Fotos ilustrativas: Unsplash.</p></div>
 </footer>
 
-<a class="fab js-wa" href="https://wa.me/5571988574515" aria-label="Chamar a Refrina no WhatsApp">
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
-</a>
+<a class="fab js-wa" href="https://wa.me/5571988574515" aria-label="Chamar a Refrina no WhatsApp"><svg aria-hidden="true"><use href="#wa"/></svg></a>
 
 <script>
-// WhatsApp: todos os botões abrem a conversa com a mensagem pronta
-const WA = "https://wa.me/5571988574515?text=" + encodeURIComponent("Olá! Vim pelo site e quero um orçamento.");
-document.querySelectorAll(".js-wa").forEach(a => { a.href = WA; a.target = "_blank"; a.rel = "noopener"; });
+// WhatsApp: todos os botões abrem a conversa com a mensagem pronta (por serviço quando houver)
+const WA = "https://wa.me/5571988574515?text=";
+const DEFAULT_MSG = "Olá! Vim pelo site e quero um orçamento.";
+document.querySelectorAll(".js-wa").forEach(a => { a.href = WA + encodeURIComponent(a.dataset.msg || DEFAULT_MSG); a.target = "_blank"; a.rel = "noopener"; });
 
 // anos de mercado, contados da abertura do CNPJ (16/07/2012)
 (() => {
