@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Proposta · Site Refrina Refrigeração · Aureon</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+@page{size:A4;margin:0}
+:root{--wine:#0A1B45;--ink:#0D1530;--muted:#5A6684;--line:#D3DDEC;--paper:#EEF3FA;--paper-2:#DFE8F5;--white:#FFFFFF}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:10.5pt;line-height:1.6}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;background:var(--paper);padding:22mm 20mm 24mm;page-break-after:always;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:20mm;right:20mm;bottom:11mm;display:flex;justify-content:space-between;font-size:7.5pt;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:4mm}
+.foot b{color:var(--wine);font-weight:700}
+.eyebrow{font-size:8pt;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.eyebrow b{color:var(--wine);font-weight:700}
+.rule{width:14mm;height:1px;background:var(--wine);margin:5mm 0}
+h1,h2{font-weight:300;text-transform:uppercase;line-height:1.05;letter-spacing:.03em}
+h2{font-size:27pt}
+h1 strong,h2 strong{font-weight:800;color:var(--wine)}
+h2 em{font-style:italic;text-transform:none;font-weight:400;letter-spacing:0;color:var(--wine)}
+p.lead{color:var(--muted);font-size:11pt;max-width:140mm}
+.num{font-size:8.5pt;font-weight:700;color:var(--wine);letter-spacing:.1em}
+
+/* cover */
+.cover{background:var(--wine);color:#F3E8E4;padding:0}
+.cover .top{background:var(--paper);height:118mm;padding:22mm 20mm;display:flex;flex-direction:column;justify-content:space-between}
+.cover .top img{width:96mm}
+.cover .top .meta{display:flex;justify-content:space-between;font-size:8pt;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.cover .bottom{padding:22mm 20mm;flex:1;display:flex;flex-direction:column}
+.cover .eyebrow{color:#8FB0F0}
+.cover h1{font-size:40pt;color:#fff;margin-top:8mm}
+.cover h1 strong{color:#fff}
+.cover h1 em{display:block;font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;font-size:22pt;color:#C9D6F2;margin-top:4mm}
+.cover .rule{background:#8FB0F0}
+.cover .who{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.2);padding-top:6mm}
+.cover .who small{display:block;font-size:7.5pt;letter-spacing:.28em;text-transform:uppercase;color:#8FB0F0;margin-bottom:1.5mm}
+.cover .who strong{font-size:12pt;font-weight:600;color:#fff}
+
+/* context */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10mm}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);margin-top:10mm}
+.stat{padding:6mm 5mm 6mm 0}
+.stat + .stat{padding-left:5mm;border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:24pt;font-weight:300;color:var(--wine);line-height:1}
+.stat span{font-size:8.5pt;color:var(--muted)}
+.list{border-top:1px solid var(--line);margin-top:6mm}
+.list li{list-style:none;display:grid;grid-template-columns:12mm 1fr;padding:4mm 0;border-bottom:1px solid var(--line)}
+.list li b{display:block;font-weight:700;font-size:10.5pt;margin-bottom:.5mm}
+.list li span.t{color:var(--muted);font-size:9.5pt}
+.quote{background:var(--white);border-left:3px solid var(--wine);padding:7mm 8mm;margin-top:9mm;font-size:12pt;font-weight:300;line-height:1.5}
+.quote strong{font-weight:700;color:var(--wine)}
+
+/* browser mock */
+.browser{background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px -26px rgba(10,27,69,.5)}
+.browser .bar{height:8mm;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 4mm;gap:3mm;font-size:7pt;color:var(--muted);background:var(--white)}
+.browser .bar .url{flex:1;background:var(--paper);padding:1mm 3mm;letter-spacing:.04em}
+.browser .bar .lock{width:2.4mm;height:2.8mm;border:1px solid var(--muted);border-radius:.6mm .6mm .3mm .3mm}
+.browser img{display:block;width:100%}
+.cap{font-size:8.5pt;color:var(--muted);margin-top:3mm}
+.cap b{color:var(--wine);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:8mm;align-items:start}
+.phone{background:#060F28;border-radius:9mm;padding:2.6mm;box-shadow:0 18px 36px -22px rgba(0,0,0,.55)}
+.phone img{width:100%;border-radius:6.6mm;display:block}
+.callouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:6mm}
+.callouts div{border-top:1px solid var(--ink);padding-top:3mm;font-size:9pt;color:var(--muted)}
+.callouts b{display:block;color:var(--ink);font-size:9.5pt;margin-bottom:1mm}
+
+/* included */
+.inc{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);margin-top:8mm}
+.inc div{padding:5mm 6mm 5mm 0;border-bottom:1px solid var(--line)}
+.inc div:nth-child(even){padding-left:6mm;border-left:1px solid var(--line)}
+.inc b{display:block;font-size:10.5pt;margin:1.5mm 0 1mm}
+.inc p{font-size:9pt;color:var(--muted)}
+.hl{background:var(--wine);color:#fff}
+.inc div.hl{border-bottom-color:var(--wine)}
+.inc div.hl p{color:#C9D6F2}
+.inc div.hl .num{color:#C9D6F2}
+.inc div.hl,.inc div.hl:nth-child(even){padding-left:6mm}
+
+/* benefits */
+.flow{display:grid;grid-template-columns:1fr 34mm 1fr;align-items:center;margin-top:6mm;gap:0}
+.flow .src,.flow .dst{display:grid;gap:2mm}
+.flow .box{background:var(--white);border:1px solid var(--line);padding:2.6mm 4mm;font-size:9pt}
+.flow .box b{display:block;font-size:9.5pt}
+.flow .box span{color:var(--muted);font-size:8pt}
+.flow .hub{background:var(--wine);color:#fff;text-align:center;padding:8mm 2mm;font-size:8pt;letter-spacing:.2em;text-transform:uppercase;font-weight:600;position:relative}
+.flow .hub small{display:block;font-weight:400;letter-spacing:.06em;text-transform:none;color:#C9D6F2;margin-top:1.5mm;font-size:7.5pt}
+.flow .arrows{display:contents}
+.flow .src .box{border-right:3px solid var(--line)}
+.flow .dst .box{border-left:3px solid var(--wine)}
+.google{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--ink);margin-top:6mm}
+.google div{padding:3.5mm 6mm 3.5mm 0;border-bottom:1px solid var(--line)}
+.google div:nth-child(even){padding-left:6mm;border-left:1px solid var(--line)}
+.google b{display:block;font-size:10pt;margin-bottom:1mm}
+.google p{font-size:9pt;color:var(--muted)}
+.serp{background:#fff;border:1px solid var(--line);padding:4mm 6mm;margin-top:5mm;font-family:Arial,sans-serif}
+.serp .q{font-size:9pt;color:#444;border:1px solid #ddd;border-radius:20px;padding:1.5mm 4mm;display:inline-block;margin-bottom:4mm}
+.serp .site{font-size:7.5pt;color:#555}
+.serp .ttl{font-size:12pt;color:#1a0dab;margin:.5mm 0}
+.serp .desc{font-size:8.5pt;color:#4d5156}
+
+/* price */
+.price{background:var(--wine);color:#fff;padding:12mm 12mm;margin-top:9mm;display:grid;grid-template-columns:1fr 1fr;gap:10mm;align-items:center}
+.price small{font-size:8pt;letter-spacing:.28em;text-transform:uppercase;color:#C9D6F2}
+.price .v{font-size:54pt;font-weight:200;line-height:1;margin:3mm 0}
+.price .v sup{font-size:18pt;font-weight:400;vertical-align:top;margin-right:2mm;position:relative;top:4mm}
+.price .v span{font-weight:700}
+.price p{color:#C9D6F2;font-size:9pt}
+.price ul{list-style:none;border-top:1px solid rgba(255,255,255,.2)}
+.price li{padding:2.4mm 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:9pt}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm;margin-top:8mm}
+.steps div{border-top:1px solid var(--ink);padding-top:3mm}
+.steps b{display:block;font-size:9.5pt;margin:1.5mm 0 1mm}
+.steps p{font-size:8.5pt;color:var(--muted)}
+
+/* system + contact */
+.sys{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm;margin-top:6mm}
+.sys div{background:var(--white);border:1px solid var(--line);padding:5mm}
+.sys b{display:block;font-size:10pt;margin-bottom:1mm}
+.sys p{font-size:8.8pt;color:var(--muted)}
+.contact{margin-top:auto;background:#060F28;color:#9DADCF;padding:10mm;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8mm;align-items:end}
+.contact h3{font-size:20pt;font-weight:300;text-transform:uppercase;color:#fff;line-height:1.1;letter-spacing:.03em}
+.contact h3 strong{font-weight:800}
+.contact p{font-size:9pt;margin-top:3mm}
+.contact .qr{text-align:left}
+.contact .qr div{background:#fff;padding:3mm;width:30mm}
+.contact .qr img{width:100%;display:block}
+.contact .qr small{display:block;font-size:7pt;letter-spacing:.24em;text-transform:uppercase;color:#6D7DA3;margin-top:3mm}
+.contact .qr strong{display:block;color:#fff;font-size:10pt;font-weight:600}
+.contact a{color:#fff;text-decoration:none}
+
+/* Refrina: Inter, azul petróleo, branco */
+:root{--wine:#0B3D66;--ink:#0A0A0A;--muted:#52525B;--line:#E4E4E7;--paper:#FFFFFF;--white:#F7F8FA}
+.page{background:#fff}
+h1,h2{text-transform:none;letter-spacing:-.02em;font-weight:700;color:var(--ink)}
+h2{font-size:30pt;line-height:1.08}
+h1 strong,h2 strong{font-weight:700;color:var(--wine)}
+.eyebrow{letter-spacing:.16em;font-weight:600}
+.eyebrow b{color:var(--wine)}
+.rule{height:2px;background:var(--wine)}
+.cover{background:#fff;color:var(--ink)}
+.cover .top{background:#fff;height:auto;padding:22mm 20mm 0}
+.cover .top .meta{color:var(--muted)}
+.cover .wm{font-size:30pt;font-weight:700;letter-spacing:.34em;color:var(--ink);margin:34mm 0 0}
+.cover .wm small{display:block;font-size:8pt;letter-spacing:.32em;color:var(--muted);font-weight:500;margin-top:4mm}
+.cover .bottom{padding:16mm 20mm 22mm}
+.cover .eyebrow{color:var(--wine)}
+.cover .rule{background:var(--wine)}
+.cover h1{font-size:40pt;line-height:1.04;color:var(--ink);margin-top:6mm}
+.cover h1 strong{color:var(--wine)}
+.cover h1 em{font-style:normal;font-weight:400;font-size:15pt;color:var(--muted);margin-top:5mm;letter-spacing:0}
+.cover .who{border-top:1px solid var(--line)}
+.cover .who small{color:var(--muted)}
+.cover .who strong{color:var(--ink)}
+.cprice{margin-top:12mm;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10mm;background:var(--wine);color:#fff;padding:9mm 10mm}
+.cprice small{display:block;font-size:7.5pt;letter-spacing:.24em;text-transform:uppercase;color:#B8C7D6;margin-bottom:2mm;font-weight:600}
+.cprice .old{font-size:14pt;color:#B8C7D6;text-decoration:line-through;text-decoration-thickness:1.5px;line-height:1;margin-bottom:2mm}
+.cprice .new{font-weight:700;font-size:46pt;line-height:.95;letter-spacing:-.03em}
+.cprice .new sup{font-size:15pt;vertical-align:top;margin-right:1.5mm;position:relative;top:2.5mm;font-weight:500}
+.cprice p{font-size:9.5pt;color:#DCE5EE;line-height:1.55}
+.cprice p b{color:#fff}
+.stat-row{grid-template-columns:1.3fr 1fr 1fr 1fr}
+.stat strong{font-weight:700;letter-spacing:-.02em;font-size:22pt}
+.stat.deal{background:var(--wine);color:#fff;padding:5mm}
+.stat.deal s{display:block;font-size:9pt;color:#B8C7D6;margin-bottom:1.5mm}
+.stat.deal strong{color:#fff;font-size:24pt}
+.stat.deal span{color:#DCE5EE}
+.stat.deal + .stat{border-left:0}
+.browser{border-radius:2mm;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 14px 30px -22px rgba(0,0,0,.35)}
+.browser .bar .url{background:#F4F4F5;border-radius:1mm}
+.phone{background:#0A0A0A}
+.quote{background:var(--white)}
+.hl{background:var(--wine)}
+.inc div.hl p,.inc div.hl .num{color:#C9D6E2}
+.flow .box,.sys div{background:var(--white)}
+.price .v{font-weight:300;letter-spacing:-.03em}
+.price .v span{font-weight:700}
+.price p,.price small{color:#C9D6E2}
+.price .was{font-size:12pt;color:#B8C7D6;text-decoration:line-through;margin-top:2mm}
+.contact{background:#0A0A0A;color:#A1A1AA}
+.contact h3{text-transform:none;font-weight:700;letter-spacing:-.01em}
+.contact .qr small{color:#71717A}
+.foot b{color:var(--wine)}
+</style></head><body>
+<section class="page cover">
+  <div class="top">
+    <div class="meta"><span>Proposta comercial</span><span>Dezembro · 2026</span></div>
+    <div class="wm">REFRINA<small>Refrigeração · Climatização · Serviços prediais</small></div>
+  </div>
+  <div class="bottom">
+    <p class="eyebrow">Site institucional</p><div class="rule"></div>
+    <h1>A Refrina <strong>no Google</strong>,<br>com orçamento pelo WhatsApp.<em>14 anos de empresa em Salvador, agora com um endereço próprio na internet.</em></h1>
+    <div class="cprice"><div><small>Valor promocional</small><div class="old">de R$ 450</div><div class="new"><sup>R$</sup>400</div></div><p><b>Site completo e no ar.</b> Domínio incluso, preparação para o Google e suporte all time. Pagamento único.</p></div>
+    <div class="who" style="margin-top:12mm"><div><small>Preparado para</small><strong>Refrina Refrigeração · Nailton Alves</strong></div><div><small>Preparado por</small><strong>Aureon</strong></div></div>
+  </div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">01 · <b>Cenário</b></p><div class="rule"></div>
+  <h2>14 anos de serviço,<br><strong>nenhum endereço online</strong></h2>
+  <p class="lead" style="margin-top:6mm">A Refrina atende Salvador desde 2012, com CNPJ ativo e foco em comércio e indústria. Mas quem pesquisa “Refrina” no Google hoje encontra outras empresas de nome parecido. Não há site, perfil ou logo que mostre o trabalho da empresa.</p>
+  <div class="stat-row">
+    <div class="stat deal"><s>de R$ 450</s><strong>R$ 400</strong><span>site completo, valor promocional</span></div>
+    <div class="stat"><strong>2012</strong><span>ano de abertura do CNPJ</span></div>
+    <div class="stat"><strong>6</strong><span>linhas de serviço</span></div>
+    <div class="stat"><strong>0</strong><span>site ou perfil público hoje</span></div>
+  </div>
+  <p class="eyebrow" style="margin-top:10mm">O que o site resolve</p>
+  <ul class="list">
+    <li><span class="num">01</span><div><b>Ser encontrada por quem está com o aparelho parado</b><span class="t">Síndicos, gerentes e donos de comércio pesquisam no Google antes de ligar.</span></div></li>
+    <li><span class="num">02</span><div><b>Separar a Refrina dos nomes parecidos</b><span class="t">Refrinam, Refringa e Refrimate aparecem na busca. Com site próprio, a Refrina aparece pelo nome certo.</span></div></li>
+    <li><span class="num">03</span><div><b>Mostrar que é empresa formal</b><span class="t">CNPJ ativo, endereço e 14 anos de mercado, a prova que o cliente comercial pede.</span></div></li>
+    <li><span class="num">04</span><div><b>Orçamento em um toque</b><span class="t">Todos os botões abrem o WhatsApp (71) 98857-4515 com a mensagem pronta.</span></div></li>
+  </ul><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>02</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">02 · <b>Demonstração</b></p><div class="rule"></div>
+  <h2>O site, <strong>na prática</strong></h2>
+  <p class="lead" style="margin-top:5mm">Uma prévia real, já publicada. Como a Refrina ainda não tem logo, criamos uma identidade tipográfica: o nome REFRINA em letras espaçadas e o azul petróleo como cor da marca.</p>
+  <p style="margin-top:4mm;font-size:10pt">Veja ao vivo: <a href="https://refrina-refrigeracao.vercel.app" style="color:#0B3D66;font-weight:700;text-decoration:none;border-bottom:1px solid #0B3D66">refrina-refrigeracao.vercel.app</a></p>
+  <div style="margin-top:7mm"><div class="browser"><div class="bar"><span class="lock"></span><span class="url">refrinarefrigeracao.com.br</span></div><img src="shots/desk-hero.png" alt=""></div></div>
+  <p class="cap"><b>Página inicial.</b> O que a Refrina faz, para quem e como chamar, sem rolar a página.</p>
+  <div class="callouts">
+    <div><b>WhatsApp flutuante</b>Fica no canto da tela durante toda a navegação.</div>
+    <div><b>Visual limpo</b>Sem foto de banco de imagem, sem selo inventado. Só informação real.</div>
+    <div><b>Dados verificáveis</b>CNPJ, endereço e ano de fundação à vista.</div>
+  </div><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>03</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">02 · <b>Demonstração</b></p><div class="rule"></div>
+  <h2>Cada seção com <strong>uma função</strong></h2>
+  <div class="grid2" style="margin-top:8mm">
+    <div><div class="browser"><div class="bar"><span class="lock"></span><span class="url">refrinarefrigeracao.com.br/#servicos</span></div><img src="shots/desk-serv.png" alt=""></div><p class="cap"><b>Serviços.</b> Instalação, manutenção, conserto, refrigeração comercial e industrial e serviços prediais.</p></div>
+    <div><div class="browser"><div class="bar"><span class="lock"></span><span class="url">refrinarefrigeracao.com.br/#sobre</span></div><img src="shots/desk-sobre.png" alt=""></div><p class="cap"><b>Sobre.</b> Empresa formal desde 2012, com CNPJ e responsável identificados.</p></div>
+    <div><div class="browser"><div class="bar"><span class="lock"></span><span class="url">refrinarefrigeracao.com.br/#como-funciona</span></div><img src="shots/desk-como.png" alt=""></div><p class="cap"><b>Como funciona.</b> WhatsApp, visita e serviço executado, em 3 passos.</p></div>
+    <div><div class="browser"><div class="bar"><span class="lock"></span><span class="url">refrinarefrigeracao.com.br/#perguntas</span></div><img src="shots/desk-faq.png" alt=""></div><p class="cap"><b>Perguntas frequentes.</b> Responde as dúvidas antes do primeiro contato.</p></div>
+  </div><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>04</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">02 · <b>Demonstração</b></p><div class="rule"></div>
+  <h2>Pensado para o <strong>celular</strong></h2>
+  <p class="lead" style="margin-top:5mm">Quem está com o ar parado pesquisa pelo celular. O site foi desenhado primeiro para essa tela.</p>
+  <div class="phones">
+    <div><div class="phone"><img src="shots/mob-hero.png" alt=""></div><p class="cap"><b>Início.</b> WhatsApp no primeiro toque.</p></div>
+    <div><div class="phone"><img src="shots/mob-serv.png" alt=""></div><p class="cap"><b>Serviços.</b> Um por cartão.</p></div>
+    <div><div class="phone"><img src="shots/mob-sobre.png" alt=""></div><p class="cap"><b>Sobre.</b> CNPJ e endereço.</p></div>
+  </div>
+  <div class="callouts" style="margin-top:10mm">
+    <div><b>Menu simples</b>Todas as seções a um toque.</div>
+    <div><b>WhatsApp sempre visível</b>Botão verde em todas as telas.</div>
+    <div><b>Leve e rápido</b>Abre bem no 4G, sem imagens pesadas.</div>
+  </div>
+  <div class="quote">Da busca no Google ao orçamento no WhatsApp: <strong>dois toques</strong>.</div><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>05</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">03 · <b>Escopo</b></p><div class="rule"></div>
+  <h2>O que está <strong>incluso</strong></h2>
+  <div class="inc">
+    <div><span class="num">01</span><b>Identidade tipográfica</b><p>Logotipo REFRINA e paleta de cores, criados para a empresa.</p></div>
+    <div><span class="num">02</span><b>Site responsivo</b><p>Celular, tablet e computador, com carregamento rápido.</p></div>
+    <div><span class="num">03</span><b>WhatsApp flutuante</b><p>Botão fixo e mensagem de orçamento pronta.</p></div>
+    <div><span class="num">04</span><b>Integração com as redes</b><p>WhatsApp hoje; Instagram e Facebook entram no site assim que forem criados.</p></div>
+    <div><span class="num">05</span><b>Perguntas frequentes</b><p>Dúvidas comuns respondidas antes do contato.</p></div>
+    <div><span class="num">06</span><b>Animações e rodapé completo</b><p>Entradas suaves ao rolar e rodapé com contato e navegação.</p></div>
+    <div class="hl"><span class="num">07</span><b>Domínio incluso</b><p>Aquisição do endereço próprio, como refrinarefrigeracao.com.br (sujeito a disponibilidade).</p></div>
+    <div class="hl"><span class="num">08</span><b>Preparação para o Google</b><p>Search Console, Analytics, sitemap, SEO local e vínculo com o Perfil da Empresa.</p></div>
+    <div class="hl"><span class="num">09</span><b>Suporte all time</b><p>Ajustes de textos, serviços, fotos e dúvidas sempre que precisar.</p></div>
+    <div class="hl"><span class="num">10</span><b>Publicação no ar</b><p>Site configurado no domínio, com HTTPS.</p></div>
+  </div><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>06</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">04 · <b>Benefícios</b></p><div class="rule"></div>
+  <h2>Tudo leva ao <strong>orçamento</strong></h2>
+  <p class="lead" style="margin-top:5mm">O site vira o centro da presença digital da Refrina: recebe quem vem de qualquer canal e entrega direto para o WhatsApp.</p>
+  <div class="flow">
+    <div class="src">
+      <div class="box"><b>Busca no Google</b><span>“conserto ar-condicionado Salvador”</span></div>
+      <div class="box"><b>Google Maps</b><span>ficha da empresa com site</span></div>
+      <div class="box"><b>Indicação</b><span>link enviado entre síndicos e lojistas</span></div>
+      <div class="box"><b>Instagram e Facebook</b><span>quando os perfis forem criados</span></div>
+    </div>
+    <div class="hub">Site<br>Refrina<small>serviços + contato</small></div>
+    <div class="dst">
+      <div class="box"><b>WhatsApp</b><span>orçamento com mensagem pronta</span></div>
+      <div class="box"><b>Visita técnica</b><span>agendada pela conversa</span></div>
+      <div class="box"><b>Contrato de manutenção</b><span>clientes comerciais recorrentes</span></div>
+      <div class="box"><b>Endereço</b><span>R. Eng. Austricliano, 281</span></div>
+    </div>
+  </div>
+  <p class="eyebrow" style="margin-top:7mm">Por que estar no Google</p>
+  <div class="google">
+    <div><b>Aparecer na hora da urgência</b><p>Ar parado no comércio não espera. O site coloca a Refrina nessa busca.</p></div>
+    <div><b>Mais força para a ficha do Maps</b><p>Site vinculado ao Perfil da Empresa reforça a Refrina nas buscas locais.</p></div>
+    <div><b>Credibilidade com empresas</b><p>Síndicos e gerentes conferem site e CNPJ antes de contratar.</p></div>
+    <div><b>Aberto 24 horas</b><p>Fora do expediente, o cliente consulta e já deixa a mensagem.</p></div>
+  </div>
+  <div class="serp"><span class="q">manutenção ar condicionado salvador</span><div class="site">refrinarefrigeracao.com.br</div><div class="ttl">Refrina Refrigeração | Instalação, Manutenção e Conserto de Ar-Condicionado em Salvador</div><div class="desc">Refrina Refrigeração em Salvador desde 2012. Instalação, manutenção preventiva e corretiva e conserto de ar-condicionado e refrigeração comercial e industrial. Chame no WhatsApp.</div></div><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>07</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">05 · <b>Investimento</b></p><div class="rule"></div>
+  <h2>Valor <strong>promocional</strong></h2>
+  <p class="lead" style="margin-top:5mm">Uma condição especial para colocar a Refrina no ar com tudo o que foi apresentado nesta proposta.</p>
+  <div class="price">
+    <div><small>Site institucional completo</small><p class="was">de R$ 450</p><div class="v"><sup>R$</sup><span>400</span></div><p>Valor promocional por R$ 400, pagamento único.</p></div>
+    <ul><li>Identidade tipográfica e design exclusivo</li><li>WhatsApp flutuante e integração com as redes</li><li>Aquisição de domínio inclusa</li><li>Preparação para as ferramentas Google</li><li>Suporte all time</li></ul>
+  </div>
+  <p class="eyebrow" style="margin-top:12mm">Próximos passos</p>
+  <div class="steps">
+    <div><span class="num">01</span><b>Aprovação</b><p>A Refrina aprova a proposta e, se quiser, envia fotos de serviços feitos.</p></div>
+    <div><span class="num">02</span><b>Ajustes</b><p>Refinamos textos e serviços com base na demonstração.</p></div>
+    <div><span class="num">03</span><b>Publicação</b><p>Domínio registrado, site no ar com HTTPS e cadastrado no Google.</p></div>
+    <div><span class="num">04</span><b>Suporte</b><p>Acompanhamento contínuo para qualquer alteração.</p></div>
+  </div><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>08</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow">06 · <b>Além do site</b></p><div class="rule"></div>
+  <h2>Um sistema sob medida<br>para a <strong>Refrina</strong></h2>
+  <p class="lead" style="margin-top:5mm">Caso a empresa tenha interesse, a Aureon também desenvolve sistemas sob medida para a rotina da Refrina. Alguns exemplos:</p>
+  <div class="sys">
+    <div><b>Agendamento de visitas</b><p>O cliente escolhe o dia da visita técnica e a equipe recebe a agenda organizada.</p></div>
+    <div><b>Contratos de manutenção</b><p>Controle de clientes com manutenção preventiva, com aviso da próxima revisão.</p></div>
+    <div><b>Ordens de serviço</b><p>Registro de cada atendimento: equipamento, peças trocadas, técnico e valor.</p></div>
+    <div><b>O que a empresa precisar</b><p>Orçamentos, estoque de peças, equipe de campo ou outro fluxo interno.</p></div>
+  </div>
+  <p class="cap" style="margin-top:4mm">Escopo e valor do sistema definidos à parte, conforme a necessidade da empresa.</p>
+  <div class="contact">
+    <div><p class="eyebrow" style="color:#71717A">Vamos conversar</p><h3 style="margin-top:4mm">Fale com a <strong>Aureon</strong></h3>
+      <p>WhatsApp <a href="https://wa.me/5511987283419">(11) 98728-3419</a><br>Instagram <a href="https://www.instagram.com/aureontech_">@aureontech_</a></p></div>
+    <a class="qr" href="https://wa.me/5511987283419"><div><img src="shots/qr-wa.svg" alt=""></div><small>WhatsApp</small><strong>(11) 98728-3419</strong></a>
+    <a class="qr" href="https://www.instagram.com/aureontech_"><div><img src="shots/qr-ig.svg" alt=""></div><small>Instagram</small><strong>@aureontech_</strong></a>
+  </div><div class="foot"><span><b>Aureon</b> · Proposta Refrina Refrigeração</span><span>09</span></div>
+</section>
+</body></html>
