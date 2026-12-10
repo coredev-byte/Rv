@@ -7,7 +7,7 @@ Guia de instalação e uso: `LEIA-ME.md`.
 ## Arquivos
 
 - `server/index.mjs` — servidor: fila, regras dos presentes, júri popular, loop de julgamento, SSE pra cena (porta 3939).
-- `server/chat.mjs` — conexão com a live (`tiktok-live-connector`, aceita v1 e v2) e o chat falso do `npm run teste`.
+- `server/chat.mjs` — conexão com a live (`tiktok-live-connector` v2, `processInitialData: false`; ainda aceita v1) e o chat falso do `npm run teste`.
 - `server/brain.mjs` — prompt do juiz e a cadeia de IAs: Ollama → Groq → Gemini → juiz reserva (sem IA).
 - `server/voz.mjs` + `tts/kokoro_worker.py` — voz Kokoro num processo Python que fica aberto (JSON por linha, UTF-8).
 - `public/shared.mjs` — lógica usada no servidor e na cena: moderação, níveis de presente, memes, categorias, castigos, juiz reserva.
@@ -24,6 +24,8 @@ Guia de instalação e uso: `LEIA-ME.md`.
 - **Uma pessoa por vez no banco dos réus**; o próximo (já pré-julgado) continua como 1º da fila até ser chamado.
 - **Live 24h:** personagens que saem são descartados com `descartar()` (libera memória de vídeo); geometrias do cache ficam em `geoCompartilhada`.
 - Juiz com voz masculina (`pm_alex`); réus com vozes variadas por nome; advogado `pf_dora`.
+- **Closes:** a cabeça de quem fala fica em ~44% da altura (vão entre a ficha compacta `#processo.mini` e o júri). Câmera do juiz do lado esquerdo, pra fila não tapar. Movimento da câmera independe do FPS (`suave`).
+- **Cena reconectada:** o servidor reenvia o caso em andamento (`mostrando`) pra quem conecta; a cena ignora ids repetidos (`jaRecebidos`).
 - Personagens arredondados (caixas via `caixaRedonda`), visual de cada pessoa da fila sai do nome (`semente`), sempre igual pra mesma pessoa.
 
 ## O que ainda não foi testado de verdade
@@ -32,7 +34,6 @@ Guia de instalação e uso: `LEIA-ME.md`.
 - Kokoro no Windows (pode precisar do eSpeak NG; se `python` não abrir, usar `py` em `config.json`).
 - Conexão com o chat real do TikTok e áudio dentro do OBS.
 - O 3D já renderiza no Chromium (WebGL por software, sem erros), mas falta ver no OBS com placa de vídeo.
-- Nos closes do réu e do juiz o rosto fica atrás do HUD (ficha + júri); enquadramento ainda não ajustado.
 
 ## Como testar
 

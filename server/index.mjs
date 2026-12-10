@@ -144,6 +144,8 @@ function aoCurtir({ total, qtd }) {
 
 // ── O julgamento, em loop ───────────────────────────────────────────────
 let aoTerminar = null
+// O que está na tela agora: se o OBS recarregar a cena no meio, ela recebe de novo em vez de ficar parada
+let mostrando = null
 const esperarCena = (id, ms) => new Promise((r) => {
   const t = setTimeout(() => { aoTerminar = null; r() }, ms)
   aoTerminar = (doneId) => { if (doneId === id) { clearTimeout(t); aoTerminar = null; r() } }
@@ -182,7 +184,7 @@ async function loop() {
       avisouSemCena = false
       if (efeitos.length) {
         const e = { ...efeitos.shift(), id: randomUUID().slice(0, 8) }
-        enviar(e); await esperarCena(e.id, 12_000); continue
+        mostrando = e; enviar(e); await esperarCena(e.id, 12_000); mostrando = null; continue
       }
       if (!fila.length && !proximo) { enviar({ tipo: "ocioso" }); await dormir(1500); continue }
       atual = proximo ?? tirarDaFila()
@@ -192,15 +194,16 @@ async function loop() {
       julgados++
       log(`[caso] ${msg.nome}: ${msg.crime} → ${msg.veredito}/${msg.gravidade} (${msg.fonte})`)
       juri = { id: msg.id, culpado: 0, inocente: 0, votaram: new Set() }
-      enviar(msg); avisarEstado()
+      mostrando = msg; enviar(msg); avisarEstado()
       await esperarCena(msg.id, config.tempoMaximoCasoMs)
+      mostrando = null
       if (juri.culpado + juri.inocente) log(`[júri] culpado ${juri.culpado} x ${juri.inocente} inocente`)
       juri = null
       ultimaVez.set(atual.caso.user, Date.now())
       preparando.delete(atual.caso.user)
     } catch (e) {
       log("[loop] erro:", e.message)
-      juri = null
+      juri = null; mostrando = null
       if (atual) preparando.delete(atual.caso.user)
       await dormir(2000)
     }
@@ -214,6 +217,7 @@ http.createServer((req, res) => {
   if (url.pathname === "/eventos") {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" })
     cenas.add(res); res.write(`data: ${JSON.stringify(estado())}\n\n`)
+    if (mostrando) res.write(`data: ${JSON.stringify(mostrando)}\n\n`)
     req.on("close", () => cenas.delete(res)); return
   }
   if (url.pathname === "/terminou" && req.method === "POST") {

@@ -9,7 +9,9 @@
     "teste": "node server/index.mjs --teste"
   },
   "dependencies": {
-    "tiktok-live-connector": "^1.2.3"
+    "tiktok-live-connector": "^2.5.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

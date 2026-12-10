@@ -25,7 +25,12 @@ export async function conectarTikTok(usuario, log = console.log) {
 
   const conectar = async () => {
     if (atual) { atual.removeAllListeners?.(); try { atual.disconnect?.() } catch {} }
-    const conn = atual = new Classe(usuario, { enableExtendedGiftInfo: true })
+    const conn = atual = new Classe(usuario, {
+      // Sem isso, a cada (re)conexão o TikTok manda os últimos comentários de novo e eles entravam na fila outra vez
+      processInitialData: false,
+      // Opcional: chave grátis da Euler Stream (assina a conexão) aumenta o limite de conexões. Vai no .env
+      ...(process.env.TIKTOK_SIGN_API_KEY ? { signApiKey: process.env.TIKTOK_SIGN_API_KEY } : {}),
+    })
     const deste = (f) => (d) => { if (conn === atual) f(d) }
     conn.on("chat", deste((d) => ev.emit("comentario", { ...u(d), texto: d.comment })))
     conn.on("gift", deste((d) => {

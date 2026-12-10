@@ -48,7 +48,11 @@
   #processo { position:absolute; top:24.2%; left:50%; width:30.6em; transform:translate(-50%,-160%) rotate(-1deg); transform-origin:50% 0; opacity:0; transition:transform .6s cubic-bezier(.2,1.3,.4,1), opacity .4s; color:var(--tinta); border-radius:2.4em; overflow:hidden; font-size:3em;
     background:repeating-linear-gradient(0deg, transparent 0 1.5em, rgba(122,31,43,.06) 1.5em 1.56em), linear-gradient(160deg,#fffaf0,#f1e2bd); box-shadow:0 1em 2em rgba(0,0,0,.6), inset 0 0 0 .14em #e2cf9f; }
   #processo.on { transform:translate(-50%,0) rotate(-1deg); opacity:1; }
-  #processo.on.mini { transform:translate(-50%,0) scale(.56) rotate(-1deg); }
+  /* Ficha compacta enquanto alguém fala: só nome, tags e crime, pra deixar o rosto à mostra */
+  #processo.on.mini { transform:translate(-50%,0) scale(.72) rotate(-1deg); }
+  #processo.mini .foto, #processo.mini .grade, #processo.mini .pe, #processo.mini .lin:first-child, #processo.mini .conf { display:none; }
+  #processo.mini .corpo { padding-bottom:0; }
+  #processo.mini .bloco { padding-bottom:.5em; }
   #processo .cab { display:flex; justify-content:space-between; align-items:center; font-size:.85em; letter-spacing:.1em; font-weight:900; color:var(--ouro); background:linear-gradient(90deg,var(--vinho2),var(--vinho)); padding:.5em .9em; border-bottom:.15em solid var(--ouro); }
   #processo .corpo { display:flex; gap:.8em; padding:.7em .9em .2em; align-items:flex-start; }
   #processo .foto { flex:none; width:7.2em; background:#fff; padding:.25em .25em 0; box-shadow:0 .25em .5em rgba(0,0,0,.3); transform:rotate(-3deg); }
@@ -224,12 +228,13 @@ const CAM_BASE = new THREE.Vector3(1.6, 6.8, 19.5), ALVO = new THREE.Vector3(.3,
 camera.position.copy(CAM_BASE)
 // Planos de câmera: quem fala ganha o close
 const PLANOS = {
+  // Closes (juiz, reu, adv) calculados pra cabeça ficar em ~44% da altura: no vão entre a ficha compacta e o júri
   geral: [[1.6, 6.8, 19.5], [.3, 2.2, 1]],
   fila: [[4.6, 4.6, 14], [.4, 2, 5.5]],
-  juiz: [[.8, 4.6, 4.8], [0, 3.3, -3]],
+  juiz: [[-1.9, 5.0, 5.0], [-.1, 3.47, -3]], // do lado esquerdo: a fila (x≈1) não fica mais na frente do juiz
   martelo: [[3.4, 4.8, 5.4], [.3, 2.8, -2.6]],
-  reu: [[-3.0, 3.9, 6.2], [-.5, 2.7, 1.2]],
-  adv: [[3.7, 3.9, 6.4], [1.3, 2.7, 1.7]],
+  reu: [[-3.88, 4.34, 7.95], [-.5, 2.24, 1.2]],
+  adv: [[4.73, 4.42, 8.42], [1.3, 2.29, 1.7]],
 }
 const camPos = CAM_BASE.clone(), camAlvo = ALVO.clone(), camPosDest = CAM_BASE.clone(), camAlvoDest = ALVO.clone()
 function plano(nome, corte = false) {
@@ -787,8 +792,11 @@ async function pular(p, vezes = 3) {
 }
 
 const relogio = new THREE.Clock()
+let tAnterior = 0
+// Suavização que não depende do FPS: a 60, 30 ou 15 quadros/s a câmera chega no plano no mesmo tempo
+const suave = (k, dt) => 1 - Math.pow(1 - k, dt * 60)
 function quadro() {
-  const t = relogio.getElapsedTime()
+  const t = relogio.getElapsedTime(), dt = Math.min(t - tAnterior, .25); tAnterior = t
   // Juiz: respira, olha em volta e mexe a boca quando fala
   const dancando = anim.danca > 0
   juiz.g.position.y = .95 + Math.sin(t * 1.6) * .03 + anim.juizPe * 1.0 + (dancando ? Math.abs(Math.sin(t * 8)) * .35 : 0)
@@ -875,7 +883,7 @@ function quadro() {
   // Sem ninguém na fila: a câmera passeia devagar pelo tribunal e o juiz cochila
   if (anim.ocioso) { const a = t * .12; camPosDest.set(Math.sin(a) * 9, 6 + Math.sin(t * .2), 6 + Math.cos(a) * 12); camAlvoDest.set(0, 2.6, -1) }
   zzz.visible = anim.ocioso; if (anim.ocioso) { zzz.position.y = 5.1 + (t % 2) * .5; zzz.material.opacity = 1 - (t % 2) / 2; juiz.cabeca.rotation.x = .35 + Math.sin(t * 1.5) * .05 }
-  camPos.lerp(camPosDest, .06); camAlvo.lerp(camAlvoDest, .08)
+  camPos.lerp(camPosDest, suave(.06, dt)); camAlvo.lerp(camAlvoDest, suave(.08, dt))
   camera.position.set(camPos.x + Math.sin(t * .4) * .08 + (Math.random() - .5) * anim.tremor * .25, camPos.y + Math.sin(t * .5) * .04 + (Math.random() - .5) * anim.tremor * .2, camPos.z)
   camera.lookAt(camAlvo)
   poeira.rotation.y = t * .02; poeira.position.y = Math.sin(t * .3) * .1
@@ -1000,7 +1008,7 @@ async function tocarCaso(c) {
   let nVoz = 0; for (const ch of c.nome) nVoz += ch.charCodeAt(0)
   // Quem fala se vira pra câmera, pra mostrar o rosto
   const olharPara = (p, nome) => { const [cx, , cz] = PLANOS[nome][0]; return virarPara(p, Math.atan2(cx - p.g.position.x, cz - p.g.position.z), 350) }
-  plano("reu"); await olharPara(r, "reu"); abrirJuri()
+  plano("reu"); $("processo").classList.add("mini"); await olharPara(r, "reu"); abrirJuri()
   await falar("reu", "Eu confesso: " + c.confissao, c.audioReu, "RÉU · " + c.nome.toUpperCase(), nVoz)
   await virarPara(r, Math.PI, 350)
   if (c.advogadoFala && adv) { plano("adv"); await olharPara(adv, "adv"); await falar("adv", c.advogadoFala, c.audioAdvogado); await virarPara(adv, Math.PI * 1.08, 350) }
@@ -1059,13 +1067,19 @@ async function processar() {
   }
   tocando = false
 }
+const jaRecebidos = new Set()
 function receber(m) {
   if (m.tipo === "estado") atualizarEstado(m)
   else if (m.tipo === "juri") atualizarJuri(m)
   else if (m.tipo === "presente") piscarPresente(m.nivel), toast(`${ICONES[m.nivel]} <b>${esc(m.nome)}</b> → ${esc(m.titulo)}`)
   else if (m.tipo === "seguiu") toast(`➕ <b>${esc(m.nome)}</b> ganhou a carteirinha da OAB!`)
   else if (m.tipo === "ocioso") { if (!tocando) { $("ocioso").classList.add("on"); if (!anim.ocioso) anim.ocioso = true } }
-  else if (m.tipo === "caso" || m.tipo === "efeito") { roteiro.push(m); processar() }
+  else if (m.tipo === "caso" || m.tipo === "efeito") {
+    // A conexão pode cair e voltar: o servidor reenvia o que está na tela, e aqui não repete
+    if (jaRecebidos.has(m.id)) return
+    jaRecebidos.add(m.id); if (jaRecebidos.size > 50) jaRecebidos.delete(jaRecebidos.values().next().value)
+    roteiro.push(m); processar()
+  }
 }
 
 // ───────────────────────── Conexão: servidor real ou chat falso ─────────────────────────

@@ -65,7 +65,8 @@ Pra ver o protótipo sem servidor (chat falso dentro da página), abra
 ## Observações
 
 - A conexão com o chat usa a biblioteca não oficial `tiktok-live-connector`; se o TikTok mudar algo,
-  ela pode parar até ser atualizada (`npm update`).
+  ela pode parar até ser atualizada (`npm update`). O projeto usa a versão 2; se a conexão for
+  bloqueada por limite, ponha uma chave grátis da Euler Stream em `TIKTOK_SIGN_API_KEY` no `.env`.
 - Nada do que o chat escreve é falado sem passar no filtro: a moderação roda no comentário,
   no nome e na resposta da IA.
 - O layout deixa o topo (~9%) e o rodapé (~30%) livres pros elementos do app do TikTok.
