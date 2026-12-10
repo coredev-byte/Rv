@@ -1016,7 +1016,7 @@ async function tocarCaso(c) {
   $("penaTxt").textContent = c.veredito === "INOCENTE" ? "INOCENTE! LIBERADO 🕊️" : c.pena
   $("pena").classList.add("on"); fecharJuri(c.veredito)
   await dormir(500); plano("reu"); virarPara(r, Math.atan2(PLANOS.reu[0][0] - r.g.position.x, PLANOS.reu[0][2] - r.g.position.z), 350)
-  ultimas.push({ nome: c.nome, v: c.veredito }); desenharTV()
+  ultimas.push({ nome: c.nome, v: c.veredito }); if (ultimas.length > 5) ultimas.shift(); desenharTV()
   if (c.veredito === "INOCENTE") { anim.reacao = { tipo: "festa", ate: relogio.getElapsedTime() + 2.5 }; soltarConfete(60); await pular(r, 2) }
   else { if (c.castigo === "jaula" || c.castigo === "advertencia") plano("geral"); await aplicarCastigo(c.castigo || "advertencia", r) }
   await dormir(900)

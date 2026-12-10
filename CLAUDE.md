@@ -31,7 +31,8 @@ Guia de instalação e uso: `LEIA-ME.md`.
 - Ollama respondendo (modelo `gemma3:4b`; se ficar fraco, testar `qwen2.5:7b`).
 - Kokoro no Windows (pode precisar do eSpeak NG; se `python` não abrir, usar `py` em `config.json`).
 - Conexão com o chat real do TikTok e áudio dentro do OBS.
-- O 3D só foi testado com um Three.js simulado (sem WebGL); conferir visualmente no navegador.
+- O 3D já renderiza no Chromium (WebGL por software, sem erros), mas falta ver no OBS com placa de vídeo.
+- Nos closes do réu e do juiz o rosto fica atrás do HUD (ficha + júri); enquadramento ainda não ajustado.
 
 ## Como testar
 

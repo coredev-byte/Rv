@@ -53,9 +53,12 @@ export function limparComentario(texto, extras = []) {
 
 /** Nome que a IA pode falar em voz alta. */
 export function nomeSeguro(nick, user, extras = []) {
-  const n = String(nick || user || "").replace(/[^\p{L}\p{N}\s_.]/gu, "").trim().slice(0, 24)
-  if (!n || textoProibido(n, extras)) return null
-  return n
+  // Tenta o apelido; se ele for só emoji ou proibido, tenta o @ (que também passa no filtro)
+  for (const bruto of [nick, user]) {
+    const n = String(bruto || "").replace(/[^\p{L}\p{N}\s_.]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24)
+    if (n && !textoProibido(n, extras)) return n
+  }
+  return null
 }
 
 // ── Presentes: por valor em moedas, não por nome (o nome muda por país) ──

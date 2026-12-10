@@ -76,7 +76,7 @@ function entrarNaFila(user, nick, confissao, extrasCaso = {}) {
     const i = fila.findIndex((c) => c.prioridade < caso.prioridade)
     fila.splice(i < 0 ? fila.length : i, 0, caso)
   } else fila.push(caso)
-  if (fila.length > config.filaMaxima) fila.splice(fila.findLastIndex((c) => !c.prioridade), 1)
+  if (fila.length > config.filaMaxima) { const i = fila.findLastIndex((c) => !c.prioridade); if (i >= 0) fila.splice(i, 1) }
   avisarEstado()
   return caso
 }
@@ -85,8 +85,9 @@ function entrarNaFila(user, nick, confissao, extrasCaso = {}) {
 const VOTO = /^\s*(culpad[oa]|inocente|c|i)\s*[!.]*\s*$/i
 function aoComentar({ user, nick, texto }) {
   const voto = String(texto || "").match(VOTO)
-  if (voto && juri) {
-    if (!juri.votaram.has(user)) { juri.votaram.add(user); juri[/^c/i.test(voto[1]) ? "culpado" : "inocente"]++; avisarJuri() }
+  if (voto) {
+    // Fora de um julgamento, "culpado"/"inocente" é só torcida: não vira confissão
+    if (juri && !juri.votaram.has(user)) { juri.votaram.add(user); juri[/^c/i.test(voto[1]) ? "culpado" : "inocente"]++; avisarJuri() }
     return
   }
   if (fila.some((c) => c.user === user) || preparando.has(user)) return
@@ -96,6 +97,12 @@ function aoComentar({ user, nick, texto }) {
 }
 
 function subir(user, nick, mudancas, confissaoPadrao) {
+  // Já é o próximo (pré-julgado): aplica o presente e julga de novo, com advogado se for o caso
+  if (proximo?.caso.user === user) {
+    Object.assign(proximo.caso, mudancas)
+    proximo.pronto = prepararCaso(proximo.caso)
+    return
+  }
   const caso = fila.find((c) => c.user === user)
   if (caso) {
     fila.splice(fila.indexOf(caso), 1)
@@ -106,10 +113,10 @@ function subir(user, nick, mudancas, confissaoPadrao) {
 }
 
 function aoPresentear({ user, nick, moedas }) {
-  padrinhos.set(nomeSeguro(nick, user, extras) || user, (padrinhos.get(nomeSeguro(nick, user, extras) || user) || 0) + moedas)
-  const nivel = nivelDoPresente(moedas)
-  if (!nivel) return
   const nome = nomeSeguro(nick, user, extras) || "Alguém"
+  padrinhos.set(nome, (padrinhos.get(nome) || 0) + moedas)
+  const nivel = nivelDoPresente(moedas)
+  if (!nivel) { avisarEstado(); return }
   enviar({ tipo: "presente", nome, nivel: nivel.id, titulo: nivel.titulo, moedas })
   log(`[presente] ${nome}: ${moedas} moedas → ${nivel.titulo}`)
   switch (nivel.id) {
@@ -119,6 +126,7 @@ function aoPresentear({ user, nick, moedas }) {
     case "danca": efeitos.push({ tipo: "efeito", efeito: "danca", nome }); break
     case "anistia":
       for (const c of fila) c.advogado = true
+      if (proximo && !proximo.caso.advogado) { proximo.caso.advogado = true; proximo.pronto = prepararCaso(proximo.caso) }
       efeitos.push({ tipo: "efeito", efeito: "anistia", nome })
       break
   }
@@ -146,10 +154,12 @@ async function prepararCaso(caso) {
   const v = await julgar(caso)
   const vozesReus = config.voz?.vozesReus || ["pm_santa"]
   let n = 0; for (const ch of caso.nome) n += ch.charCodeAt(0)
+  // Um caso pode ser julgado de novo (presente chegou depois): cada versão tem seus próprios áudios
+  const tag = caso.id + "-" + (caso.versao = (caso.versao || 0) + 1)
   const [audioReu, audio, audioAdvogado] = await Promise.all([
-    falar(caso.id + "-reu", "Eu confesso: " + caso.confissao, vozesReus[n % vozesReus.length]),
-    falar(caso.id, v.fala),
-    v.advogadoFala ? falar(caso.id + "-adv", v.advogadoFala, config.voz?.vozAdvogado) : null,
+    falar(tag + "-reu", "Eu confesso: " + caso.confissao, vozesReus[n % vozesReus.length]),
+    falar(tag, v.fala),
+    v.advogadoFala ? falar(tag + "-adv", v.advogadoFala, config.voz?.vozAdvogado) : null,
   ])
   return { tipo: "caso", id: caso.id, nome: caso.nome, confissao: caso.confissao, advogado: caso.advogado, recurso: caso.recurso, prioridade: caso.prioridade, vezes: caso.vezes, ...v, audio, audioAdvogado, audioReu }
 }
@@ -161,10 +171,11 @@ function tirarDaFila() {
   return { caso: c, pronto: prepararCaso(c) }
 }
 
+let proximo = null // pré-julga o próximo caso enquanto o atual passa na tela
 async function loop() {
-  let proximo = null // pré-julga o próximo caso enquanto o atual passa na tela
   let avisouSemCena = false
   for (;;) {
+    let atual = null
     try {
       // Sem OBS/navegador aberto, não gasta a fila à toa
       if (!cenas.size) { if (!avisouSemCena) { log("[cena] esperando o OBS (ou o navegador) abrir a cena..."); avisouSemCena = true } await dormir(1000); continue }
@@ -174,7 +185,7 @@ async function loop() {
         enviar(e); await esperarCena(e.id, 12_000); continue
       }
       if (!fila.length && !proximo) { enviar({ tipo: "ocioso" }); await dormir(1500); continue }
-      const atual = proximo ?? tirarDaFila()
+      atual = proximo ?? tirarDaFila()
       proximo = null
       const msg = await atual.pronto
       if (fila.length) proximo = tirarDaFila()
@@ -188,7 +199,10 @@ async function loop() {
       ultimaVez.set(atual.caso.user, Date.now())
       preparando.delete(atual.caso.user)
     } catch (e) {
-      log("[loop] erro:", e.message); await dormir(2000)
+      log("[loop] erro:", e.message)
+      juri = null
+      if (atual) preparando.delete(atual.caso.user)
+      await dormir(2000)
     }
   }
 }

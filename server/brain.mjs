@@ -54,7 +54,8 @@ async function chamarOllama(cfg, msgs) {
   const r = await fetch(cfg.url + "/api/chat", {
     method: "POST",
     signal: AbortSignal.timeout(cfg.timeoutMs),
-    body: JSON.stringify({ model: cfg.modelo, messages: msgs, stream: false, format: "json", options: { temperature: 0.9, num_predict: 400 } }),
+    // keep_alive: o modelo fica carregado (o padrão descarrega depois de 5 min parado e o próximo caso demora)
+    body: JSON.stringify({ model: cfg.modelo, messages: msgs, stream: false, format: "json", keep_alive: "24h", options: { temperature: 0.9, num_predict: 400 } }),
   })
   if (!r.ok) throw new Error("Ollama " + r.status)
   return (await r.json()).message?.content
@@ -79,6 +80,15 @@ export function criarCerebro(config, log = console.log) {
   const extras = config.moderacao?.palavrasExtras || []
   const pausados = new Map() // provedor → horário em que volta (depois de erro em série)
   const avisados = new Set()
+
+  // Já carrega o modelo do Ollama ao ligar, pra o primeiro caso não estourar o tempo
+  for (const p of config.ia.provedores) {
+    if (p.ativo && p.tipo === "ollama") {
+      fetch(p.url + "/api/generate", { method: "POST", body: JSON.stringify({ model: p.modelo, keep_alive: "24h" }), signal: AbortSignal.timeout(120_000) })
+        .then((r) => log(r.ok ? `[ia] ${p.modelo} carregado no Ollama` : `[ia] Ollama respondeu ${r.status}: o modelo ${p.modelo} foi baixado? (ollama pull ${p.modelo})`))
+        .catch(() => {})
+    }
+  }
 
   return async function julgar(caso) {
     const msgs = montarMensagens(caso)

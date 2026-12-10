@@ -12,30 +12,41 @@ export async function conectarTikTok(usuario, log = console.log) {
   const lib = await import("tiktok-live-connector")
   const Classe = lib.TikTokLiveConnection || lib.WebcastPushConnection || lib.default?.WebcastPushConnection
   if (!Classe) throw new Error("tiktok-live-connector: versão não reconhecida")
-  let espera = 5_000
+  let espera = 5_000, atual = null, agendado = null
+
+  // Uma reconexão por vez: sem isso, uma queda que também dava erro abria duas conexões
+  // e cada comentário chegava duplicado.
+  const reconectar = (motivo) => {
+    if (agendado) return
+    log(`[chat] ${motivo}; tentando de novo em ${espera / 1000}s`)
+    agendado = setTimeout(() => { agendado = null; conectar() }, espera)
+    espera = Math.min(espera * 2, 120_000)
+  }
 
   const conectar = async () => {
-    const conn = new Classe(usuario, { enableExtendedGiftInfo: true })
-    conn.on("chat", (d) => ev.emit("comentario", { ...u(d), texto: d.comment }))
-    conn.on("gift", (d) => {
+    if (atual) { atual.removeAllListeners?.(); try { atual.disconnect?.() } catch {} }
+    const conn = atual = new Classe(usuario, { enableExtendedGiftInfo: true })
+    const deste = (f) => (d) => { if (conn === atual) f(d) }
+    conn.on("chat", deste((d) => ev.emit("comentario", { ...u(d), texto: d.comment })))
+    conn.on("gift", deste((d) => {
       // Presentes em sequência (combo) chegam várias vezes; só conta no final.
       const tipo = d.giftType ?? d.giftDetails?.giftType
       if (tipo === 1 && !d.repeatEnd) return
       const moedas = (d.diamondCount ?? d.giftDetails?.diamondCount ?? 1) * (d.repeatCount || 1)
       ev.emit("presente", { ...u(d), moedas, nome: d.giftName ?? d.giftDetails?.giftName ?? "presente" })
-    })
-    conn.on("like", (d) => ev.emit("curtidas", { ...u(d), total: d.totalLikeCount ?? null, qtd: d.likeCount || 1 }))
-    conn.on("follow", (d) => ev.emit("seguiu", u(d)))
-    conn.on("disconnected", () => { log("[chat] desconectado; reconectando..."); setTimeout(conectar, espera) })
-    conn.on("streamEnd", () => log("[chat] a live terminou"))
+    }))
+    conn.on("like", deste((d) => ev.emit("curtidas", { ...u(d), total: d.totalLikeCount ?? null, qtd: d.likeCount || 1 })))
+    conn.on("follow", deste((d) => ev.emit("seguiu", u(d))))
+    conn.on("disconnected", deste(() => reconectar("desconectado")))
+    conn.on("streamEnd", deste(() => log("[chat] a live terminou")))
+    conn.on("error", () => {}) // erro solto do EventEmitter derrubaria o servidor
     try {
       await conn.connect()
+      if (conn !== atual) return
       espera = 5_000
       log(`[chat] conectado na live de @${usuario}`)
     } catch (e) {
-      log(`[chat] não conectou (${e.message || e}). A live está no ar? Tentando de novo em ${espera / 1000}s`)
-      setTimeout(conectar, espera)
-      espera = Math.min(espera * 2, 120_000)
+      if (conn === atual) reconectar(`não conectou (${e.message || e}). A live está no ar?`)
     }
   }
   conectar()
