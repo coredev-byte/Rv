@@ -37,3 +37,9 @@ Guia de instalação e uso: `LEIA-ME.md`.
 
 - `npm run teste` → abrir http://localhost:3939 (chat falso no servidor).
 - `http://localhost:3939/?modo=teste` → chat falso dentro da página, botão 🧪, opção "áreas do TikTok".
+
+## Outro projeto neste repositório: OMEGA (`omega/`)
+
+Sistema multiagente independente do Tribunal (não compartilha código). Guia: `omega/README.md`.
+- `cd omega && npm install && npm start` → painel em http://127.0.0.1:4747; `npm test` roda os testes.
+- Os especialistas também existem como subagentes do Claude Code em `.claude/agents/omega-*.md` e o comando `/omega` em `.claude/commands/omega.md`; são gerados por `npm run agents:claude` a partir de `omega/src/agents/catalog.mjs` (edite o catálogo, não os `.md`).

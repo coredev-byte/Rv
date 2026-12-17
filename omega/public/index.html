@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMEGA — Multi-Agent Intelligence System</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23e5c07b' font-family='serif'%3E%CE%A9%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <aside class="side">
+    <a class="brand" href="#/">
+      <span class="omega">Ω</span>
+      <span><b>OMEGA</b><small>multi-agent intelligence</small></span>
+    </a>
+    <nav id="nav">
+      <a href="#/" data-r="dashboard"><i>◈</i>Dashboard</a>
+      <a href="#/command" data-r="command"><i>⌘</i>Command Center</a>
+      <a href="#/missions" data-r="missions"><i>◎</i>Mission Control</a>
+      <a href="#/collab" data-r="collab"><i>⇄</i>Collaboration Room</a>
+      <a href="#/agents" data-r="agents"><i>◉</i>Agent Directory</a>
+      <a href="#/factory" data-r="factory"><i>✚</i>Agent Factory</a>
+      <a href="#/memory" data-r="memory"><i>❖</i>Memory Center</a>
+      <a href="#/tools" data-r="tools"><i>⚙</i>Tool Center <em id="apr-badge" hidden></em></a>
+      <a href="#/projects" data-r="projects"><i>▤</i>Project Hub</a>
+      <a href="#/analytics" data-r="analytics"><i>▦</i>Analytics</a>
+    </nav>
+    <div class="model" id="model">…</div>
+  </aside>
+  <main>
+    <header class="top">
+      <h1 id="title">Dashboard</h1>
+      <div class="top-right">
+        <span class="live" id="live"><span class="dot"></span>tempo real</span>
+      </div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
